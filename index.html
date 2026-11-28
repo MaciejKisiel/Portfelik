@@ -1,44 +1,2165 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
+<base target="_top">
 <meta charset="utf-8">
-<title>Portfelik</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1220">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="ikona-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
 <style>
-  html,body{margin:0;height:100%;background:#0b1220;color:#e6edf3;font-family:system-ui,sans-serif}
-  main{max-width:420px;margin:0 auto;padding:40px 20px;text-align:center}
-  img{width:120px;height:120px;border-radius:26px}
-  h1{margin:16px 0 4px}
-  p{color:#8b98a9;line-height:1.5}
-  a.btn{display:block;margin:24px 0 8px;padding:16px;border-radius:12px;background:#3b82f6;color:#fff;text-decoration:none;font-weight:600;font-size:17px}
+  :root {
+    --bg: #0e1116; --card: #171b22; --ink: #e8edf2; --muted: #8b96a3;
+    --brand: #8ab4ff; --brand-ink: #0b1530; --brand-soft: #1c2333; --line: #262c35;
+    --input: #10141a; --red: #ff6b6b; --green: #3ddc97; --grid: #232933;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 18px 16px 8px; max-width: 560px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 19px; font-weight: 600; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  main { max-width: 560px; margin: 0 auto; padding: 8px 12px 96px; }
+  .view { display: none; } .view.on { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .card .sub { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat small { display: block; color: var(--muted); font-size: 12px; }
+  .stat b { font-size: 16px; font-weight: 600; }
+  /* szybkie akcje */
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .act { border: 1px solid var(--line); background: var(--brand-soft); color: var(--ink); border-radius: 14px; padding: 14px 8px 12px; font-size: 13px; font-weight: 600;
+         display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; text-align: center; line-height: 1.2; }
+  .act svg { width: 26px; height: 26px; color: var(--brand); }
+  .act small { font-weight: 400; font-size: 11px; color: var(--muted); }
+  .linkbtn { background: none; border: 0; color: var(--muted); font-size: 13px; padding: 10px 2px 0;
+             display: flex; align-items: center; gap: 6px; }
+  .linkbtn svg { width: 16px; height: 16px; }
+  /* formularz */
+  .seg { display: flex; background: var(--input); border: 1px solid var(--line); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+  .seg button { flex: 1; border: 0; background: transparent; padding: 9px 4px; border-radius: 8px; font-size: 14px; color: var(--muted); }
+  .seg button.on { background: var(--card); color: var(--ink); font-weight: 600; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  input, select { width: 100%; padding: 11px 12px; font-size: 16px; border: 1px solid var(--line);
+                  border-radius: 10px; background: var(--input); color: var(--ink); }
+  input:focus, select:focus { outline: 2px solid var(--brand); border-color: transparent; }
+  #kwota { font-size: 28px; font-weight: 600; text-align: right; }
+  .kw { display: grid; grid-template-columns: 1fr 92px; gap: 8px; }
+  .kw select { font-size: 16px; font-weight: 600; }
+  .przel { font-size: 12px; color: var(--muted); margin-top: 4px; min-height: 16px; text-align: right; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: var(--input); color: var(--ink); border-radius: 18px;
+          padding: 7px 12px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .chip.on { border-color: var(--brand); background: var(--brand-soft); font-weight: 600; }
+  .hint { font-size: 12px; color: var(--green); min-height: 16px; margin-top: 4px; }
+  .split { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; font-size: 13px; display: none; }
+  .split label { display: flex; gap: 8px; align-items: center; margin: 0; color: var(--ink); font-size: 13px; }
+  .split input { width: auto; }
+  .save { width: 100%; margin-top: 16px; padding: 14px; font-size: 16px; font-weight: 600; border: 0;
+          border-radius: 12px; background: var(--brand); color: var(--brand-ink); }
+  .save:disabled { opacity: .4; }
+  /* listy */
+  .list { margin: 0; padding: 0; list-style: none; }
+  .list li { display: grid; grid-template-columns: 1fr auto 28px; gap: 8px; align-items: center;
+             padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .list li:first-child { border-top: 0; }
+  .list .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .amt { font-weight: 600; white-space: nowrap; }
+  .amt.plus { color: var(--green); }
+  .del { border: 0; background: none; color: var(--muted); font-size: 20px; padding: 0; }
+  .more { width: 100%; background: none; border: 0; color: var(--brand); padding: 10px 0 0; font-size: 14px; }
+  /* wykresy */
+  .chart { width: 100%; display: block; }
+  .chart text { fill: var(--muted); font-size: 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .toggle { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .toggle button { border: 1px solid var(--line); background: var(--input); color: var(--muted);
+                   border-radius: 16px; padding: 6px 12px; font-size: 13px; }
+  .toggle button.on { color: var(--ink); border-color: var(--brand); background: var(--brand-soft); }
+  .donutwrap { display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: center; }
+  .rows div { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 6px; align-items: center;
+              font-size: 13px; padding: 3px 0; }
+  .rows i { width: 10px; height: 10px; border-radius: 3px; }
+  .rows small { color: var(--muted); width: 38px; text-align: right; }
+  .cmp div { display: grid; grid-template-columns: 96px 1fr 72px; gap: 8px; align-items: center; font-size: 13px; margin: 8px 0; }
+  .cmp .track { position: relative; height: 10px; background: var(--grid); border-radius: 5px; }
+  .cmp .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
+  .cmp .avg { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+  .cmp em { font-style: normal; text-align: right; font-size: 12px; }
+  .up { color: var(--red); } .down { color: var(--green); }
+  .people { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; }
+  #tip { position: fixed; z-index: 30; background: #f1f4f8; color: #111; border-radius: 10px; padding: 8px 10px;
+         font-size: 12px; pointer-events: none; display: none; max-width: 220px; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+  #tip b { display: block; margin-bottom: 4px; }
+  #tip div { display: flex; justify-content: space-between; gap: 10px; }
+  /* nawigacja */
+  nav { position: fixed; left: 0; right: 0; bottom: 0; background: #12161c; border-top: 1px solid var(--line);
+        display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 20; }
+  nav button { flex: 1; max-width: 140px; background: none; border: 0; color: var(--muted); padding: 10px 0 12px;
+               font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  nav button svg { width: 22px; height: 22px; }
+  nav button.on { color: var(--brand); }
+  #toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+           padding: 10px 18px; border-radius: 20px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 40; }
+  #toast.show { opacity: 1; }
+  #overlay { position: fixed; inset: 0; background: rgba(8,10,14,.85); display: none; z-index: 50;
+             align-items: center; justify-content: center; flex-direction: column; gap: 14px; font-size: 15px; }
+  .spin { width: 36px; height: 36px; border: 3px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .loading { text-align: center; color: var(--muted); padding: 24px; }
+  .hidden { display: none !important; }
+  :root { --amber: #ffb84d; }
+  header { position: relative; }
+  #btn-ust { position: absolute; right: 16px; top: 16px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line);
+             background: var(--card); color: var(--muted); display: flex; align-items: center; justify-content: center; padding: 0; }
+  #btn-ust svg { width: 20px; height: 20px; }
+  #toast.akcja { pointer-events: auto; display: flex; align-items: center; gap: 14px; }
+  #toast button { border: 0; background: none; color: #1f5fd1; font-weight: 700; font-size: 14px; padding: 0; text-transform: uppercase; }
+  .list li { cursor: default; }
+  .list li[data-id] { cursor: pointer; }
+  .list li[data-id]:hover .op { text-decoration: underline; text-decoration-color: var(--line); }
+  .list a.zdj { color: var(--brand); text-decoration: none; }
+  .tag.et { background: var(--brand-soft); color: var(--brand); border-radius: 8px; padding: 1px 7px; font-size: 11px; }
+  .modal { position: fixed; inset: 0; background: rgba(8,10,14,.8); z-index: 45; display: flex; align-items: flex-end; justify-content: center; }
+  .modal .okno { background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 0 0; width: 100%; max-width: 520px; padding: 18px 16px 22px; max-height: 92vh; overflow: auto; }
+  @media (min-width: 900px) { .modal { align-items: center; } .modal .okno { border-radius: 18px; } }
+  .okno h2 { margin: 0 0 6px; font-size: 16px; }
+  .okno .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .okno .btns .save { margin-top: 0; }
+  .okno .btns .ghost { border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 12px; padding: 14px; font-size: 16px; }
+  .lim { display: grid; grid-template-columns: 96px 1fr auto; gap: 8px; align-items: center; font-size: 13px; margin: 9px 0; }
+  .lim .track { position: relative; height: 10px; background: var(--grid); border-radius: 5px; overflow: hidden; }
+  .lim .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
+  .lim em { font-style: normal; font-size: 12px; text-align: right; }
+  .lim small { grid-column: 2 / 4; color: var(--muted); font-size: 11px; margin-top: -4px; }
+  .flaga { color: var(--amber); font-size: 12px; margin-top: 3px; }
+  .brak { }
+  .brakkarta { border-color: #5a4a22; }
+  .brakkarta li, .brakkarta p { font-size: 13px; }
+  .ust-wiersz { display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: center; margin: 6px 0; font-size: 14px; }
+  .et-wiersz { display: grid; grid-template-columns: 1fr 1fr 30px; gap: 6px; align-items: center; margin: 10px 0; padding-top: 10px; border-top: 1px solid var(--line); }
+  .et-wiersz .et-n { grid-column: 1 / 3; } .et-wiersz .et-x { grid-row: 1; grid-column: 3; }
+  .et-wiersz input { padding: 9px 8px; font-size: 14px; }
+  details.fil summary { color: var(--brand); font-size: 13px; padding: 10px 0 2px; cursor: pointer; }
+  .hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .hrow button { background: none; border: 0; color: var(--brand); font-size: 13px; padding: 0 0 0 10px; }
+  .etyk-wiersz { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .etyk-wiersz:first-of-type { border-top: 0; }
+  .etyk-wiersz .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  /* import wyciągu */
+  details.grp { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 12px; }
+  details.grp summary { list-style: none; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+  details.grp summary::-webkit-details-marker { display: none; }
+  details.grp summary b { font-size: 15px; font-weight: 600; }
+  details.grp summary small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+  details.grp summary em { font-style: normal; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  details.grp summary em::after { content: ' ▾'; }
+  details.grp[open] summary em::after { content: ' ▴'; }
+  .iw { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 14px; align-items: start; }
+  .iw input[type=checkbox] { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--brand); }
+  .iw .op { min-width: 0; overflow-wrap: anywhere; }
+  .iw .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .iw .isel { display: grid; grid-template-columns: 1fr 1.3fr; gap: 6px; margin-top: 8px; }
+  .iw .isel select { padding: 7px 8px; font-size: 14px; border-radius: 8px; }
+  .iw .isel select.brak { border-color: var(--red); }
+  .iw.off .op b, .iw.off .amt { opacity: .55; }
+  .iw .dop { margin-top: 6px; font-size: 12px; color: var(--muted); border-left: 2px solid var(--brand); padding-left: 8px; }
+  .iw .zam { display: flex; gap: 6px; align-items: center; margin: 6px 0 0; color: var(--ink); font-size: 12px; }
+  .iw .zam input { width: 16px; height: 16px; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); margin-left: 4px; }
+  .ok { color: var(--green); font-size: 13px; } .warn { color: var(--red); font-size: 13px; }
+  .impbar { position: sticky; bottom: 72px; background: var(--bg); padding: 8px 0 4px; }
+  .impbar .save { margin-top: 0; }
+  .impmsg { font-size: 12px; color: var(--muted); text-align: center; min-height: 16px; margin-bottom: 6px; }
+
+  /* ====== widok na komputerze / tablecie ====== */
+  .kolumny, .kol { display: contents; }
+  @media (min-width: 900px) {
+    header, main { max-width: 1120px; }
+    header { padding: 22px 20px 10px; }
+    main { padding: 10px 20px 96px; }
+    .kolumny { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); gap: 0 20px; align-items: start; }
+    .kol { display: block; min-width: 0; }
+    #v-statystyki.on, #v-inwestycje.on { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
+    #v-statystyki > .toggle, #v-inwestycje > .toggle, #v-statystyki > .wide, #v-inwestycje > .wide, #v-inwestycje > details { grid-column: 1 / -1; }
+    #v-historia, #v-import { max-width: 760px; margin: 0 auto; }
+    .card { padding: 20px; }
+    .chart { max-height: 340px; }
+    .donutwrap { grid-template-columns: 170px 1fr; }
+    /* nawigacja jako pasek u góry, wyśrodkowany */
+    nav { top: 0; bottom: auto; border-top: 0; border-bottom: 1px solid var(--line); padding: 0; }
+    nav button { flex-direction: row; justify-content: center; gap: 8px; padding: 14px 0; font-size: 14px; max-width: 170px; }
+    body { padding-top: 52px; }
+    #toast { bottom: 28px; }
+    .impbar { bottom: 12px; }
+    details.grp summary:hover, .chip:hover, .act:hover, nav button:hover { filter: brightness(1.15); cursor: pointer; }
+  }
+  @media (min-width: 1500px) { header, main { max-width: 1280px; } }
+  /* ====== interfejs mobilny v2 ====== */
+  .chip { min-height: 40px; padding: 8px 14px; }
+  .toggle button { min-height: 36px; }
+  .linkbtn, .hrow button { min-height: 40px; }
+  .del { width: 44px; height: 44px; }
+  .list li { position: relative; overflow: hidden; display: block; padding: 0; }
+  .list li:not([data-id]) { padding: 10px 0; }
+  .list li .wc { display: grid; grid-template-columns: 1fr auto 44px; gap: 8px; align-items: center; padding: 10px 0; background: var(--card); position: relative; will-change: transform; }
+  .list li .tlo { position: absolute; inset: 0; }
+  .list li .tlo span { position: absolute; inset: 0; display: none; align-items: center; padding: 0 18px; font-weight: 600; font-size: 14px; gap: 8px; }
+  .list li .tlo svg { width: 18px; height: 18px; }
+  .list li .t-ed { background: var(--brand); color: var(--brand-ink); justify-content: flex-start; }
+  .list li .t-us { background: var(--red); color: #fff; justify-content: flex-end; }
+  .list li.w-prawo .t-ed, .list li.w-lewo .t-us { display: flex; }
+  .list li.nowy .wc { animation: nowy 2.6s ease-out; }
+  @keyframes nowy { 0%, 35% { background: var(--brand-soft); } 100% { background: var(--card); } }
+  .list li.dzien { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); font-weight: 600; padding: 14px 0 6px; border-top: 0; }
+  .list li.dzien + li { border-top: 0; }
+  .gest-info { display: none; text-align: center; font-size: 11px; color: var(--muted); margin: 8px 0 0; }
+  .podp { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--brand-soft); font-size: 13px; }
+  .podp p { margin: 4px 0 10px; color: var(--ink); line-height: 1.4; }
+  .podp button { border: 0; background: var(--brand); color: var(--brand-ink); border-radius: 10px; padding: 9px 14px; font-weight: 600; font-size: 14px; }
+  .mies-nag { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: -6px -6px 0; }
+  .mies-nag h2 { margin: 0; text-align: center; flex: 1; }
+  .strz { width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; color: var(--brand); font-size: 24px; line-height: 1; padding: 0; flex: none; }
+  .strz:disabled { color: var(--line); }
+  .h-gora { grid-template-columns: 1fr; gap: 0; }
+  .mstrz input { min-width: 0; }
+  .hrow { flex-wrap: wrap; } .hrow > span:last-child { display: flex; white-space: nowrap; margin-left: auto; }
+  .mstrz { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 2px; }
+  .sk { background: linear-gradient(90deg, var(--grid) 25%, var(--line) 50%, var(--grid) 75%); background-size: 200% 100%; animation: sk 1.3s linear infinite; border-radius: 8px; height: 14px; margin: 10px 0; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  .czeste { margin-top: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .czeste::-webkit-scrollbar { display: none; }
+  .czeste .chip { white-space: nowrap; flex: none; font-size: 13px; min-height: 36px; padding: 6px 12px; }
+  .form-gora { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .form-gora h2 { margin: 0; }
+  .tylko-arkusz { display: none; gap: 6px; }
+  .ikonka { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--input); color: var(--ink); display: flex; align-items: center; justify-content: center; padding: 0; font-size: 22px; }
+  .ikonka svg { width: 20px; height: 20px; }
+  .klaw { display: none; }
+  #fab, #arkusz-tlo { display: none; }
+  @media (max-width: 899px) {
+    #v-glowna.on { display: flex; flex-direction: column; }
+    #podsumowanie { order: 1; } #limity { order: 2; } #ostatnie-karta { order: 3; } #wczytaj { order: 4; }
+    #formularz { position: fixed; left: 0; right: 0; bottom: 0; z-index: 46; margin: 0; border-radius: 20px 20px 0 0; border-bottom: 0;
+                 max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(16px + env(safe-area-inset-bottom));
+                 transform: translateY(105%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s; }
+    body.arkusz #formularz { transform: none; visibility: visible; transition: transform .25s ease, visibility 0s; }
+    body.arkusz { overflow: hidden; }
+    #arkusz-tlo { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 45; }
+    body.arkusz #arkusz-tlo { display: block; }
+    .tylko-arkusz { display: flex; }
+    #fab { display: flex; align-items: center; justify-content: center; position: fixed; right: 18px; bottom: calc(82px + env(safe-area-inset-bottom)); width: 60px; height: 60px;
+           border-radius: 20px; border: 0; background: var(--brand); color: var(--brand-ink); z-index: 25; box-shadow: 0 6px 20px rgba(0,0,0,.35); padding: 0; }
+    #fab svg { width: 28px; height: 28px; }
+    body:not([data-widok=glowna]):not([data-widok=historia]) #fab { display: none; }
+    #toast { bottom: 156px; }
+    main { padding-bottom: 170px; }
+    .klaw.on { display: grid; position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); margin: 14px -16px calc(-16px - env(safe-area-inset-bottom));
+               padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line);
+               grid-template-columns: repeat(4, 1fr); grid-auto-rows: 48px; gap: 6px; z-index: 2; }
+    .klaw button { border: 0; border-radius: 10px; background: var(--card); color: var(--ink); font-size: 22px; font-weight: 500; padding: 0; }
+    .klaw button:active { background: var(--brand-soft); }
+    .klaw .k-ok { grid-row: span 2; background: var(--brand); color: var(--brand-ink); font-size: 15px; font-weight: 700; }
+    .klaw .k-0 { grid-column: span 3; }
+    #kwota.aktywna { outline: 2px solid var(--brand); border-color: transparent; caret-color: transparent; }
+    .zwijana > h2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+    .zwijana > h2::after { content: '▴'; color: var(--muted); font-size: 12px; font-weight: 400; }
+    .zwijana.zw > h2 { margin: 0; }
+    .zwijana.zw > h2::after { content: '▾'; }
+    .zwijana.zw > :not(h2) { display: none !important; }
+    .list li.dzien { position: sticky; top: 0; background: var(--card); z-index: 1; }
+  }
+  @media (pointer: coarse) {
+    .list li[data-id] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .list li .wc { grid-template-columns: 1fr auto; }
+    .list li .del { display: none; }
+    .gest-info { display: block; }
+  }
+  @media (min-width: 900px) { .list li.dzien { position: sticky; top: 52px; background: var(--card); z-index: 1; } }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f3f5f8; --card: #ffffff; --ink: #17212b; --muted: #5e6a77; --brand: #1d64d8; --brand-ink: #ffffff; --brand-soft: #e6eefc;
+            --line: #dde3ea; --input: #f6f8fa; --red: #d0342c; --green: #13834f; --grid: #e9edf2; --amber: #a35f00; color-scheme: light; }
+    nav { background: #ffffff; }
+    #overlay { background: rgba(243,245,248,.92); }
+    .modal, #arkusz-tlo { background: rgba(20,28,38,.45) !important; }
+    #toast button { color: #8ab4ff; }
+    #tip { background: #17212b; color: #f3f5f8; }
+    .brakkarta { border-color: #ecd2a0; }
+    #fab { box-shadow: 0 6px 18px rgba(29,100,216,.35); }
+  }
 </style>
 </head>
-<body>
-<main id="m" style="display:none">
-  <img src="ikona-512.png" alt="Portfelik">
+<body data-widok="glowna">
+<header>
   <h1>Portfelik</h1>
-  <p>To strona-skrót. Dodaj ją do ekranu głównego telefonu, a potem raz kliknij przycisk poniżej. Od tej pory skrót będzie od razu otwierał aplikację.</p>
-  <a class="btn" id="otworz" href="#">Otwórz Portfelik</a>
-</main>
-<script>
-  // WKLEJ TUTAJ adres swojej aplikacji (ten z końcówką /exec), między cudzysłowami:
-  var ADRES_APLIKACJI = 'https://script.google.com/macros/s/AKfycbyATT4zGc23ZvShfpZnwI_5MsJiGDgPXgEhfe5EzFYvPmojlTDw2Duk3hcU3_Zft4K0vw/exec';
+  <p>Cześć, <?= imie ?>!</p>
+  <button id="btn-ust" data-go="ustawienia" aria-label="Ustawienia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
 
-  var ustawienia = location.search.indexOf('ustawienia') >= 0, widziany = false;
-  // skróty z ikony (przytrzymanie ikony): ?akcja=dodaj albo ?akcja=paragon
-  var akcja = (/[?&]akcja=(dodaj|paragon)/.exec(location.search) || [])[1] || '';
-  try { widziany = localStorage.getItem('portfelik_ok') === '1'; } catch (e) {}
-  function idz() { try { localStorage.setItem('portfelik_ok', '1'); } catch (e) {} location.replace(ADRES_APLIKACJI + (akcja ? (ADRES_APLIKACJI.indexOf('?') >= 0 ? '&' : '?') + 'akcja=' + akcja : '')); }
-  if (widziany && !ustawienia) { idz(); }
-  else {
-    document.getElementById('m').style.display = 'block';
-    document.getElementById('otworz').addEventListener('click', function (e) { e.preventDefault(); idz(); });
+<main>
+  <!-- ================= GŁÓWNA ================= -->
+  <section class="view on" id="v-glowna"><div class="kolumny"><div class="kol">
+    <div class="card" id="formularz">
+      <div class="form-gora"><h2>Dodaj wpis</h2><span class="tylko-arkusz">
+        <button class="ikonka" id="f-aparat" aria-label="Zdjęcie paragonu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+        <button class="ikonka" id="f-zamknij" aria-label="Zamknij">×</button></span></div>
+      <p class="sub" id="form-sub">Wpisz ręcznie. Paragon lub wyciąg wczytasz poniżej.</p>
+      <div class="seg" id="typy">
+        <button data-typ="Wydatek" class="on">Wydatek</button>
+        <button data-typ="Wpływ">Wpływ</button>
+        <button data-typ="Inwestycje">Inwestycje</button>
+      </div>
+      <label for="kwota">Kwota</label>
+      <div class="kw"><input id="kwota" inputmode="decimal" placeholder="0,00" autocomplete="off">
+        <select id="waluta"><option>PLN</option><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option><option>CZK</option><option>HUF</option><option>DKK</option><option>NOK</option><option>SEK</option><option>TRY</option><option>JPY</option><option>ZAR</option><option>GEL</option><option>AED</option><option>THB</option></select></div>
+      <div class="przel" id="przelicz"></div>
+      <label for="opis">Opis (np. Lidl, paliwo)</label>
+      <input id="opis" autocomplete="off" placeholder="Gdzie / na co?">
+      <div class="hint" id="hint"></div>
+      <div class="chips czeste" id="czeste"></div>
+      <label>Kategoria</label>
+      <div class="chips" id="kategorie"></div>
+      <div class="split" id="split"></div>
+      <div class="split" id="alko"></div>
+      <div class="row">
+        <div><label for="data">Data</label><input id="data" type="date"></div>
+        <div><label for="osoba">Kto</label><select id="osoba"><option>Maciek</option><option>Natalia</option></select></div>
+      </div>
+      <label for="konto">Konto (opcjonalnie)</label>
+      <select id="konto"></select>
+      <label for="etykieta">Etykieta (opcjonalnie, np. wyjazd lub wydarzenie)</label>
+      <input id="etykieta" list="et-lista" autocomplete="off" placeholder="np. Wakacje 2026">
+      <datalist id="et-lista"></datalist>
+      <button class="save" id="zapisz" disabled>Zapisz</button>
+      <div class="klaw" id="klaw">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="del" aria-label="Usuń cyfrę">⌫</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k=",">,</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="ok" class="k-ok" id="k-ok">Gotowe</button>
+        <button data-k="0" class="k-0">0</button>
+      </div>
+    </div>
+
+    <div class="card" id="wczytaj">
+      <p class="sub" style="margin-bottom:10px">Albo wczytaj dane z:</p>
+      <div class="actions">
+        <button class="act" id="btn-foto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Paragon z aparatu<small>zrób zdjęcie</small>
+        </button>
+        <button class="act" id="btn-galeria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>
+          Paragon z pamięci<small>zdjęcie lub plik</small>
+        </button>
+        <button class="act" id="btn-wyciag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+          Wyciąg z banku<small>CSV, Excel, PDF</small>
+        </button>
+      </div>
+      <input type="file" id="f-foto" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="f-galeria" accept="image/*" class="hidden">
+      <input type="file" id="f-wyciag" accept=".csv,.xlsx,.pdf,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
+    </div>
+
+    </div><div class="kol">
+    <div class="card" id="podsumowanie"><div class="sk" style="width:55%;height:18px;margin-top:0"></div><div class="sk" style="height:36px"></div><div class="sk"></div><div class="sk" style="width:85%"></div><div class="sk" style="width:70%"></div></div>
+    <div class="card" id="limity"><div class="sk" style="width:40%;height:18px;margin-top:0"></div><div class="sk"></div><div class="sk" style="width:75%"></div></div>
+
+    <div class="card" id="ostatnie-karta">
+      <h2>Ostatnie wpisy</h2>
+      <ul class="list" id="ostatnie"><li><div class="sk" style="width:60%"></div><div class="sk" style="width:35%;height:10px"></div></li><li><div class="sk" style="width:50%"></div><div class="sk" style="width:40%;height:10px"></div></li><li><div class="sk" style="width:65%"></div><div class="sk" style="width:30%;height:10px"></div></li></ul>
+      <p class="gest-info">← przesuń: usuń · edytuj: przesuń → · przytrzymaj: powtórz</p>
+      <div id="gest-podp"></div>
+      <button class="more" data-go="historia">Cała historia →</button>
+    </div>
+  </div></div></section>
+
+  <!-- ================= STATYSTYKI ================= -->
+  <section class="view" id="v-statystyki">
+    <div class="toggle" id="lata"></div>
+    <div class="card wide" id="s-rok"></div>
+    <div class="card wide">
+      <h2>Wydatki miesiąc po miesiącu</h2>
+      <p class="sub">Kategorie skumulowane. Dotknij słupka, żeby wybrać miesiąc.</p>
+      <div id="s-slupki"></div>
+    </div>
+    <div class="card">
+      <h2 id="s-udzial-tytul">Udział kategorii</h2>
+      <div class="toggle" id="zakres"><button data-z="m" class="on">Wybrany miesiąc</button><button data-z="r">Cały rok</button></div>
+      <div id="s-donut"></div>
+    </div>
+    <div class="card">
+      <h2 id="s-tlo-tytul">Na tle średniej</h2>
+      <p class="sub">Wybrany miesiąc wobec średniej z 12 poprzednich miesięcy (pionowa kreska).</p>
+      <div class="cmp" id="s-tlo"></div>
+    </div>
+    <div class="card">
+      <h2>Wpływy i wydatki</h2>
+      <p class="sub">Co miesiąc. Pod wykresem stopa oszczędności.</p>
+      <div id="s-bilans"></div>
+    </div>
+    <div class="card">
+      <h2 id="s-lata-tytul">Ten sam miesiąc w poprzednich latach</h2>
+      <div id="s-lata"></div>
+    </div>
+    <div class="card">
+      <h2 id="s-miejsca-tytul">Gdzie wydajemy najwięcej</h2>
+      <p class="sub">Według pierwszego słowa opisu, w zakresie wybranym wyżej.</p>
+      <div class="rows" id="s-miejsca"></div>
+    </div>
+    <div class="card">
+      <h2>Kto ile wydał</h2>
+      <div id="s-osoby"></div>
+    </div>
+    <div class="card wide" id="s-etyk-karta" style="display:none">
+      <h2>Wyjazdy i wydarzenia</h2>
+      <p class="sub">Wydatki z etykietami (np. wakacje). Etykiety ustawisz w ⚙ Ustawieniach.</p>
+      <div id="s-etyk"></div>
+    </div>
+  </section>
+
+  <!-- ================= HISTORIA ================= -->
+  <section class="view" id="v-historia">
+    <div class="card">
+      <div class="row h-gora">
+        <div><label for="h-q">Szukaj</label><input id="h-q" placeholder="np. Lidl, paliwo"></div>
+        <div><label for="h-m">Miesiąc</label><div class="mstrz"><button class="strz" id="h-m-prev" aria-label="Poprzedni miesiąc">‹</button><input id="h-m" type="month"><button class="strz" id="h-m-next" aria-label="Następny miesiąc">›</button></div></div>
+      </div>
+      <details class="fil" id="h-wiecej"><summary>Więcej filtrów</summary>
+        <div class="row"><div><label for="h-kat">Kategoria</label><select id="h-kat"></select></div>
+          <div><label for="h-osoba">Kto</label><select id="h-osoba"></select></div></div>
+        <div class="row"><div><label for="h-typ">Rodzaj</label><select id="h-typ"><option value="">wszystkie</option><option>Wydatek</option><option>Wpływ</option><option>Inwestycje</option><option>Przelew własny</option></select></div>
+          <div><label for="h-et">Etykieta</label><select id="h-et"></select></div></div>
+        <div class="row"><div><label for="h-od">Od dnia</label><input id="h-od" type="date"></div>
+          <div><label for="h-do">Do dnia</label><input id="h-do" type="date"></div></div>
+        <div class="row"><div><label for="h-min">Kwota od (zł)</label><input id="h-min" inputmode="decimal" placeholder="0"></div>
+          <div><label for="h-max">Kwota do (zł)</label><input id="h-max" inputmode="decimal" placeholder="bez limitu"></div></div>
+      </details>
+      <div class="hrow"><span id="h-info"></span><span><button id="h-wyczysc">Wyczyść filtry</button><button id="h-csv">Pobierz CSV</button></span></div>
+    </div>
+    <div class="card"><ul class="list" id="h-lista"><li>Wczytuję…</li></ul><p class="gest-info">← przesuń: usuń · edytuj: przesuń → · przytrzymaj: powtórz</p></div>
+  </section>
+
+  <!-- ================= INWESTYCJE ================= -->
+  <section class="view" id="v-inwestycje">
+    <div class="toggle" id="i-osoby"></div>
+    <div class="card wide" id="i-hero"><div class="loading">Wczytuję inwestycje…</div></div>
+    <div class="card">
+      <h2>Aktualne pozycje</h2>
+      <p class="sub">Ostatni wpisany stan. Dotknij pozycji, żeby wpisać nową wartość.</p>
+      <ul class="list" id="i-pozycje"></ul>
+    </div>
+    <div class="card" id="i-form">
+      <h2>Zaktualizuj stan</h2>
+      <p class="sub">Wpisz wartość z konta maklerskiego, PPK czy obligacji na wybrany dzień.</p>
+      <label>Rodzaj</label>
+      <div class="chips" id="i-rodzaje"></div>
+      <div class="row">
+        <div><label for="i-osoba">Czyje</label><select id="i-osoba"></select></div>
+        <div><label for="i-data">Stan na dzień</label><input id="i-data" type="date"></div>
+      </div>
+      <label for="i-stan">Wartość (zł)</label>
+      <input id="i-stan" inputmode="decimal" placeholder="0,00" autocomplete="off" style="font-size:22px;font-weight:600;text-align:right">
+      <div class="przel" id="i-poprz"></div>
+      <label for="i-wplaty">Wpłaty od poprzedniego stanu (zł, opcjonalnie)</label>
+      <input id="i-wplaty" inputmode="decimal" placeholder="np. 600" autocomplete="off">
+      <div class="hint" id="i-wplaty-hint" style="color:var(--muted)"></div>
+      <label for="i-uwagi">Uwagi (opcjonalnie)</label>
+      <input id="i-uwagi" autocomplete="off" placeholder="np. wycena po dywidendzie">
+      <button class="save" id="i-zapisz" disabled>Zapisz stan</button>
+    </div>
+    <div class="card wide">
+      <h2>Wartość na koniec roku</h2>
+      <p class="sub">Rodzaje skumulowane. Bieżący rok według ostatnich stanów. Dotknij słupka.</p>
+      <div id="i-slupki"></div>
+    </div>
+    <div class="card">
+      <h2>Zmiana rok do roku</h2>
+      <p class="sub">„Wynik” to zmiana wartości bez wpłat (zysk lub strata), gdy wpłaty są wpisane.</p>
+      <div id="i-rr"></div>
+    </div>
+    <div class="card">
+      <h2>Struktura</h2>
+      <div id="i-donut"></div>
+      <div id="i-ludzie" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>Inwestycje a budżet</h2>
+      <div id="i-budzet"></div>
+    </div>
+    <details class="grp" id="i-hist-box"><summary><span><b>Historia stanów</b><small>Wszystkie wpisane wyceny</small></span><em></em></summary>
+      <ul class="list" id="i-hist" style="padding:0 16px 8px"></ul></details>
+  </section>
+
+  <!-- ================= IMPORT WYCIĄGU ================= -->
+  <section class="view" id="v-import">
+    <div class="card">
+      <button class="linkbtn" id="imp-wroc" style="padding-top:0">← Wróć</button>
+      <h2 style="margin-top:8px">Import wyciągu</h2>
+      <p class="sub" id="imp-info"></p>
+      <div id="imp-kontrola"></div>
+      <label for="imp-konto">Z którego konta jest ten wyciąg?</label>
+      <select id="imp-konto"></select>
+    </div>
+    <div class="card brakkarta hidden" id="imp-brak"></div>
+    <p class="sub" id="imp-gem" style="margin:0 0 8px"></p>
+    <div id="imp-grupy"><div class="loading">Porównuję z budżetem…</div></div>
+    <div class="impbar"><div class="impmsg" id="imp-msg"></div><button class="save" id="imp-zapisz" disabled>Zapisz</button></div>
+  </section>
+  <!-- ================= USTAWIENIA ================= -->
+  <section class="view" id="v-ustawienia">
+    <div class="card">
+      <button class="linkbtn" data-go="glowna" style="padding-top:0">← Wróć</button>
+      <h2 style="margin-top:8px">Limity miesięczne</h2>
+      <p class="sub">Ustaw, ile maksymalnie chcecie wydawać w miesiącu na daną kategorię. Pusto = bez limitu. Na stronie głównej zobaczycie postęp i prognozę.</p>
+      <div id="u-limity"></div>
+      <button class="save" id="u-limity-zapisz">Zapisz limity</button>
+    </div>
+    <div class="card">
+      <h2>Etykiety (wyjazdy, wydarzenia)</h2>
+      <p class="sub">Okres jest opcjonalny: jeśli go podasz, nowe wydatki z tych dat dostaną etykietę automatycznie (także z importu wyciągu). Stare wpisy się nie zmieniają. Etykietę możesz też wpisać ręcznie przy każdym wpisie.</p>
+      <div id="u-etykiety"></div>
+      <button class="linkbtn" id="u-et-dodaj">+ Dodaj etykietę</button>
+      <button class="save" id="u-et-zapisz">Zapisz etykiety</button>
+    </div>
+    <div class="card">
+      <h2>Kopia zapasowa</h2>
+      <p class="sub">Każdej nocy powstaje kopia zakładki Transakcje (ukryta zakładka „Kopia RRRR-MM-DD” w arkuszu, zostaje 7 ostatnich). Wpis usunięty przez pomyłkę cofniesz od razu przyciskiem „Cofnij”.</p>
+      <button class="save" id="u-kopia" style="background:var(--brand-soft);color:var(--brand)">Zrób kopię teraz</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="edytor"><div class="okno">
+  <h2>Edytuj wpis</h2>
+  <p class="sub" id="e-info" style="margin:0 0 6px"></p>
+  <div class="seg" id="e-typy" style="margin-top:8px">
+    <button data-typ="Wydatek">Wydatek</button><button data-typ="Wpływ">Wpływ</button><button data-typ="Inwestycje">Inwestycje</button>
+  </div>
+  <label for="e-kwota">Kwota (zł)</label><input id="e-kwota" inputmode="decimal" autocomplete="off">
+  <label for="e-opis">Opis</label><input id="e-opis" autocomplete="off">
+  <label for="e-kat">Kategoria</label><select id="e-kat"></select>
+  <div class="row"><div><label for="e-data">Data</label><input id="e-data" type="date"></div>
+    <div><label for="e-osoba">Kto</label><select id="e-osoba"></select></div></div>
+  <label for="e-et">Etykieta</label><input id="e-et" list="et-lista" autocomplete="off" placeholder="brak">
+  <button class="linkbtn" id="e-powtorz">↻ Dodaj jeszcze raz z dzisiejszą datą</button>
+  <div class="btns"><button class="ghost" id="e-anuluj">Anuluj</button><button class="save" id="e-zapisz">Zapisz</button></div>
+</div></div>
+
+<div id="arkusz-tlo"></div>
+<button id="fab" aria-label="Dodaj wpis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<nav id="nav">
+  <button data-go="glowna" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Główna</button>
+  <button data-go="statystyki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Statystyki</button>
+  <button data-go="historia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Historia</button>
+  <button data-go="inwestycje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Inwestycje</button>
+</nav>
+
+<div id="tip"></div>
+<div id="toast"></div>
+<div id="overlay"><div class="spin"></div><div id="overlay-txt">Czytam paragon…</div></div>
+
+<script>
+  var D = null, S = null, typ = 'Wydatek', kategoria = null, recznieWybrana = false, zrodlo = 'ręcznie', podzial = [], podzialOryg = [], alkoKwota = '', alkoPomn = false, alkoWybor = null, alkoKand = null, alkoKlucz = '', uwagaPodzialu = '', tKurs = null;
+  var wybranyRok = null, wybranyMies = null, zakres = 'm';
+  var AKCJA = '<?= akcja ?>', MW = null, znanyM = null, NOWE = [];
+  var MOBILE = window.matchMedia('(max-width: 899px)'), DOTYK = window.matchMedia('(pointer: coarse)');
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function trybKlaw() { return DOTYK.matches && MOBILE.matches; }
+  var MIES = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+  var MIES3 = ['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+  var $ = function (id) { return document.getElementById(id); };
+  var run = function (ok, err) { return google.script.run.withSuccessHandler(ok).withFailureHandler(err || blad); };
+
+  function zl(n, bezGroszy) {
+    return Number(n).toLocaleString('pl-PL', { minimumFractionDigits: bezGroszy ? 0 : 2, maximumFractionDigits: bezGroszy ? 0 : 2 }) + ' zł';
   }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  var tToast = null;
+  function toast(t, akcja) {
+    var el = $('toast'); clearTimeout(tToast); el.textContent = t;
+    el.classList.toggle('akcja', !!akcja);
+    if (akcja) { var b = document.createElement('button'); b.textContent = akcja.tekst; b.addEventListener('click', function () { el.classList.remove('show'); clearTimeout(tToast); akcja.fn(); }); el.appendChild(b); }
+    el.classList.add('show');
+    tToast = setTimeout(function () { el.classList.remove('show'); }, akcja ? 10000 : (t.length > 40 ? 5000 : 2600));
+  }
+  function blad(e) { overlay(false); toast(e && e.message ? e.message : 'Coś poszło nie tak'); $('zapisz').textContent = 'Zapisz'; sprawdz(); }
+  function overlay(on, txt) { $('overlay').style.display = on ? 'flex' : 'none'; if (txt) $('overlay-txt').textContent = txt; }
+  function nazwaMies(m) { return MIES[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4); }
+  function kolor(nazwa) { return (S && S.kolory[nazwa]) || (D && (D.kategorie.find(function (x) { return x.nazwa === nazwa; }) || {}).kolor) || '#7d8590'; }
+
+  /* ---------------- nawigacja ---------------- */
+  function idzDo(v) {
+    ['glowna', 'statystyki', 'historia', 'inwestycje', 'import', 'ustawienia'].forEach(function (x) { $('v-' + x).classList.toggle('on', x === v); });
+    Array.prototype.forEach.call($('nav').children, function (b) { b.classList.toggle('on', b.dataset.go === v); });
+    document.body.dataset.widok = v; zamknijArkusz();
+    if (v === 'ustawienia') rysujUstawienia();
+    if (v === 'statystyki') rysujEtykiety();
+    window.scrollTo(0, 0); ukryjTip();
+    if (v === 'statystyki' && !S) {
+      $('s-rok').innerHTML = '<div class="loading">Liczę statystyki…</div>';
+      run(function (s) { S = s; initStaty(); }).getStats();
+    }
+    if (v === 'historia') szukaj();
+    if (v === 'inwestycje' && !I) wczytajInwestycje();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (b) idzDo(b.dataset.go);
+    if (!e.target.closest('svg.chart')) ukryjTip();
+  });
+
+  /* ---------------- główna ---------------- */
+  function init(d) {
+    D = d; $('data').value = d.dzis; $('osoba').value = d.osoba;
+    rysujKonta(); rysujKategorie(); rysujDane(); rysujEtykietyForm(); rysujFiltry(); etykietaAuto();
+    if (trybKlaw()) { $('kwota').readOnly = true; $('kwota').setAttribute('inputmode', 'none'); }
+    if (AKCJA === 'dodaj') { if (MOBILE.matches) otworzArkusz(true); else $('kwota').focus(); }
+    if (AKCJA === 'paragon') toast('Zrób zdjęcie paragonu', { tekst: 'Aparat', fn: function () { $('f-foto').click(); } });
+  }
+
+  function przesunMies(m, d) { var y = Number(m.slice(0, 4)), mm = Number(m.slice(5, 7)) + d; while (mm < 1) { mm += 12; y--; } while (mm > 12) { mm -= 12; y++; } return y + '-' + ('0' + mm).slice(-2); }
+  function rysujDane() {
+    if (D.miesiac !== znanyM) { znanyM = D.miesiac; if (MW) { var mw = MW.miesiac; run(function (r) { if (MW && MW.miesiac === mw) { MW = r; rysujDane(); } }).getMonthSummary(mw); } }
+    var m = MW || D.miesiac, bil = m.wplywy - m.wydatki, biez = !MW;
+    var max = m.kategorie.length ? m.kategorie[0].suma : 1;
+    var h = '<div class="mies-nag"><button class="strz" data-mies="-1" aria-label="Poprzedni miesiąc">‹</button><h2>' + (biez ? 'Ten miesiąc: ' : '') + nazwaMies(m.miesiac) + '</h2>' +
+      '<button class="strz" data-mies="1" aria-label="Następny miesiąc"' + (biez ? ' disabled' : '') + '>›</button></div><div class="stats" style="margin-top:10px">' +
+      '<div class="stat"><small>Wydatki</small><b>' + zl(m.wydatki) + '</b></div>' +
+      '<div class="stat"><small>Wpływy</small><b>' + zl(m.wplywy) + '</b></div>' +
+      '<div class="stat"><small>Bilans</small><b style="color:' + (bil < 0 ? 'var(--red)' : 'var(--green)') + '">' + zl(bil) + '</b></div></div><div class="cmp" style="margin-top:8px">';
+    m.kategorie.slice(0, 5).forEach(function (k) {
+      h += '<div><span>' + esc(k.nazwa) + '</span><span class="track"><span class="fill" style="width:' + Math.max(2, k.suma / max * 100) +
+        '%;background:' + kolor(k.nazwa) + '"></span></span><em>' + zl(k.suma, true) + '</em></div>';
+    });
+    if (!m.kategorie.length) h += '<p class="sub" style="margin:8px 0 0">Brak wydatków w tym miesiącu.</p>';
+    $('podsumowanie').innerHTML = h + '</div>';
+    $('ostatnie').innerHTML = D.ostatnie.slice(0, 6).map(wiersz).join('') || '<li>Brak wpisów</li>';
+    rysujLimity();
+    podpowiedzGestow();
+  }
+  $('podsumowanie').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mies]'); if (!b || b.disabled) return;
+    var cel = przesunMies((MW || D.miesiac).miesiac, Number(b.dataset.mies));
+    if (cel >= D.miesiac.miesiac) { MW = null; rysujDane(); return; }
+    b.disabled = true;
+    run(function (r) { MW = r; rysujDane(); }, function (er) { b.disabled = false; blad(er); }).getMonthSummary(cel);
+  });
+
+  /* ---------------- limity miesięczne ---------------- */
+  function rysujLimity() {
+    var el = $('limity'), lim = D.limity || [];
+    if (!lim.length) {
+      el.innerHTML = '<h2>Limity miesięczne</h2><p class="sub" style="margin:0 0 4px">Ustaw limity na kategorie, a pokażę postęp i prognozę do końca miesiąca.</p><button class="linkbtn" data-go="ustawienia" style="padding:4px 0 0">Ustaw limity →</button>';
+      return;
+    }
+    var m = MW || D.miesiac, biez = !MW, wyd = {}; m.kategorie.forEach(function (k) { wyd[k.nazwa] = k.suma; });
+    var y = Number(m.miesiac.slice(0, 4)), mm = Number(m.miesiac.slice(5, 7));
+    var dniMies = new Date(y, mm, 0).getDate(), dzien = biez ? Number(D.dzis.slice(8, 10)) : dniMies;
+    var h = '<h2>Limity: ' + nazwaMies(m.miesiac) + '</h2><p class="sub" style="margin:0 0 6px">' + (biez ? 'Dzień ' + dzien + ' z ' + dniMies : 'Miesiąc zakończony') + '</p>';
+    lim.slice().sort(function (a, b) { return (wyd[b.kategoria] || 0) / b.limit - (wyd[a.kategoria] || 0) / a.limit; }).forEach(function (l) {
+      var suma = wyd[l.kategoria] || 0, proc = suma / l.limit * 100, prog = dzien >= 3 ? suma / dzien * dniMies : suma;
+      var kol = suma > l.limit ? 'var(--red)' : (prog > l.limit ? 'var(--amber)' : 'var(--green)');
+      var uwaga = suma > l.limit ? 'przekroczono o ' + zl(suma - l.limit, true)
+        : (prog > l.limit ? 'przy tym tempie wyjdzie ok. ' + zl(prog, true) + ' (limit ' + zl(l.limit, true) + ')' : 'zostało ' + zl(l.limit - suma, true));
+      h += '<div class="lim"><span>' + esc(l.kategoria) + '</span><span class="track"><span class="fill" style="width:' + Math.min(100, Math.max(proc, suma > 0 ? 2 : 0)) + '%;background:' + kol + '"></span></span>' +
+        '<em>' + zl(suma, true) + ' / ' + zl(l.limit, true) + '</em><small style="color:' + (suma > l.limit || prog > l.limit ? kol : 'var(--muted)') + '">' + uwaga + '</small></div>';
+    });
+    el.innerHTML = h;
+  }
+
+  var WPISY = {};
+  var IK_ED = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  var IK_US = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
+  function wiersz(t) {
+    var plus = t.typ === 'Wpływ';
+    WPISY[t.id] = t;
+    return '<li data-id="' + t.id + '"' + (NOWE.indexOf(t.id) >= 0 ? ' class="nowy"' : '') + '><div class="tlo"><span class="t-ed">' + IK_ED + 'Edytuj</span><span class="t-us">Usuń' + IK_US + '</span></div><div class="wc"><div><span class="op">' + esc((t.opis || t.kategoria).replace(/^'/, '')) + '</span><div class="meta">' + t.data + ' · ' + esc(t.kategoria) + ' · ' + esc(t.osoba) + (t.waluta ? ' · ' + String(t.kwotaOryg).replace('.', ',') + ' ' + esc(t.waluta) : '') +
+      (t.etykieta ? ' · <span class="tag et">' + esc(t.etykieta) + '</span>' : '') +
+      (t.zdjecie && /^https:\/\//.test(t.zdjecie) ? ' · <a class="zdj" target="_blank" rel="noopener" href="' + esc(t.zdjecie) + '">paragon</a>' : '') +
+      '</div></div><span class="amt' + (plus ? ' plus' : '') + '">' + (plus ? '+' : '−') + zl(t.kwota) +
+      '</span><button class="del" data-id="' + t.id + '" title="Usuń">×</button></div></li>';
+  }
+
+  function rysujKategorie() {
+    var lista = D.kategorie.filter(function (k) { return k.typ === typ; });
+    if (!lista.some(function (k) { return k.nazwa === kategoria; })) kategoria = null;
+    rysujCzeste();
+    $('kategorie').innerHTML = lista.map(function (k) {
+      return '<button class="chip' + (k.nazwa === kategoria ? ' on' : '') + '" data-kat="' + esc(k.nazwa) + '"><i style="background:' + k.kolor + '"></i>' + esc(k.nazwa) + '</button>';
+    }).join('');
+    rysujAlko();
+  }
+
+  /* ---------------- alkohol przy zakupach spożywczych ---------------- */
+  function alkoLiczba() { var n = parseFloat(String(alkoKwota).replace(/\s/g, '').replace(',', '.')); return isFinite(n) && n > 0 ? n : 0; }
+  function rysujAlko() {
+    var el = $('alko'), wal = $('waluta').value;
+    if (typ === 'Wydatek' && kategoria === 'Jedzenie' && !(podzial.length > 1)) {
+      var a = alkoLiczba(), k = kwotaLiczba();
+      el.innerHTML = '<label for="alko-kw" style="margin-top:0">W tym alkohol (' + esc(wal) + ', opcjonalnie)</label>' +
+        '<input id="alko-kw" inputmode="decimal" placeholder="0,00" autocomplete="off" value="' + esc(alkoKwota) + '">' +
+        '<div class="meta" id="alko-info" style="margin-top:6px;color:var(--muted);font-size:12px"></div>';
+      el.style.display = 'block'; infoAlko();
+    } else if (typ === 'Wydatek' && kategoria === 'Alkohol') {
+      el.innerHTML = '<label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:13px"><input type="checkbox" id="alko-pomn" style="width:auto"' + (alkoPomn ? ' checked' : '') + '> Pomniejsz wydatek „Jedzenie” z tego samego dnia</label><div id="alko-lista" style="margin-top:6px;font-size:13px"></div>';
+      el.style.display = 'block'; if (alkoPomn) listaJedzenia();
+    } else { el.innerHTML = ''; el.style.display = 'none'; }
+    sprawdz();
+  }
+  function infoAlko() {
+    var i = $('alko-info'); if (!i) return;
+    var a = alkoLiczba(), k = kwotaLiczba(), w = $('waluta').value;
+    var f = function (x) { return x.toFixed(2).replace('.', ',') + ' ' + w; };
+    i.textContent = !a ? 'Jeśli w zakupach był alkohol, wpisz jego kwotę. Zapiszę dwa wpisy.' :
+      a >= k ? 'Alkohol musi być mniejszy niż cała kwota zakupów.' : 'Zapiszę: Jedzenie ' + f(k - a) + ' i Alkohol ' + f(a) + '.';
+    i.style.color = a && a >= k ? 'var(--red)' : 'var(--muted)';
+  }
+  function listaJedzenia() {
+    var l = $('alko-lista'); if (!l) return;
+    var klucz = $('data').value + '|' + $('osoba').value;
+    if (alkoKlucz !== klucz || !alkoKand) {
+      alkoKlucz = klucz; alkoKand = null; l.innerHTML = '<span style="color:var(--muted)">Szukam wpisów Jedzenie z ' + esc($('data').value) + '…</span>';
+      run(function (lista) { if (alkoKlucz !== klucz) return; alkoKand = lista; if (!lista.some(function (x) { return x.id === alkoWybor; })) alkoWybor = lista.length ? lista[0].id : null; listaJedzenia(); sprawdz(); })
+        .getFoodEntries($('data').value, $('osoba').value);
+      return;
+    }
+    if (!alkoKand.length) { l.innerHTML = '<span style="color:var(--red)">Brak wpisu Jedzenie (' + esc($('osoba').value) + ') z ' + esc($('data').value) + ', który można pomniejszyć. Wpisy ze starego arkusza nie są zmieniane.</span>'; return; }
+    var a = kwotaLiczba(), wal = $('waluta').value;
+    l.innerHTML = alkoKand.map(function (x) {
+      var w = ocenaJedzenia(x, a, wal);
+      return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--ink);font-size:13px"><input type="radio" name="alko-w" value="' + x.id + '" style="width:auto"' + (x.id === alkoWybor ? ' checked' : '') + '>' +
+        esc(x.opis || 'Jedzenie') + ': ' + w.stan + (a > 0 && w.po ? ' → ' + w.po : '') + (w.za ? ' <span style="color:var(--red)">(za mały)</span>' : '') + '</label>';
+    }).join('');
+  }
+  /* Ile zostanie z wpisu Jedzenie po odjęciu alkoholu. Ta sama waluta: liczymy w niej; alkohol w zł od wpisu w obcej
+     walucie: liczymy w zł (serwer przeliczy dokładnie po kursie wpisu). Dwie różne waluty obce: sprawdzi serwer. */
+  function ocenaJedzenia(x, a, wal) {
+    var obca = !!x.waluta, f = function (n, w) { return n.toFixed(2).replace('.', ',') + ' ' + w; };
+    var stan = obca ? f(Number(x.kwotaOryg), x.waluta) + ' (' + zl(x.kwota) + ')' : zl(x.kwota);
+    var baza, jedn;
+    if (obca && wal === x.waluta) { baza = Number(x.kwotaOryg); jedn = x.waluta; }
+    else if (wal === 'PLN') { baza = x.kwota; jedn = 'zł'; }
+    else if (!obca) { return { stan: stan, po: '', za: false }; }   // alkohol w obcej walucie, Jedzenie w zł: kurs pokaże serwer
+    else { return { stan: stan, po: '', za: false }; }
+    var po = Math.round((baza - a) * 100) / 100;
+    return { stan: stan, po: a > 0 && po >= 0.01 ? f(po, jedn) : '', za: a > 0 && po < 0.01 };
+  }
+  $('alko').addEventListener('input', function (e) { if (e.target.id === 'alko-kw') { alkoKwota = e.target.value; infoAlko(); sprawdz(); } });
+  $('alko').addEventListener('change', function (e) {
+    if (e.target.id === 'alko-pomn') { alkoPomn = e.target.checked; if (alkoPomn) listaJedzenia(); else $('alko-lista').innerHTML = ''; }
+    if (e.target.name === 'alko-w') alkoWybor = Number(e.target.value);
+    sprawdz();
+  });
+  function alkoOk() {
+    if (typ !== 'Wydatek') return true;
+    if (kategoria === 'Jedzenie' && !(podzial.length > 1)) return !alkoLiczba() || alkoLiczba() < kwotaLiczba();
+    if (kategoria === 'Alkohol' && alkoPomn) {
+      if (!alkoKand || !alkoWybor) return false;
+      var x = alkoKand.find(function (c) { return c.id === alkoWybor; });
+      return !!x && !ocenaJedzenia(x, kwotaLiczba(), $('waluta').value).za;
+    }
+    return true;
+  }
+
+  function rysujKonta() {
+    var o = $('osoba').value;
+    $('konto').innerHTML = '<option value="">— nie podano —</option>' + D.konta.filter(function (k) { return k.osoba === o; })
+      .map(function (k) { return '<option>' + esc(k.nazwa) + '</option>'; }).join('');
+  }
+
+  function kwotaLiczba() { var n = parseFloat($('kwota').value.replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : 0; }
+  function sprawdz() {
+    $('zapisz').disabled = !(D && kwotaLiczba() > 0 && kategoria && alkoOk());
+    var dziel = podzial.length > 1 && $('dziel') && $('dziel').checked;
+    var alko = typ === 'Wydatek' && kategoria === 'Jedzenie' && !dziel && alkoLiczba() > 0;
+    $('zapisz').textContent = dziel ? 'Zapisz jako ' + podzial.length + ' wpisy' : alko ? 'Zapisz jako 2 wpisy' :
+      (typ === 'Wydatek' && kategoria === 'Alkohol' && alkoPomn ? 'Zapisz i pomniejsz Jedzenie' : 'Zapisz');
+    if ($('klaw').classList.contains('on')) etykietaKlaw();
+  }
+
+  /* ---------------- podział paragonu: sprawdzenie sumy ---------------- */
+  function zaokr(x) { return Math.round(x * 100) / 100; }
+  function dopasujPodzial(czesci, suma, glowna) {
+    var mapa = {}, lista;
+    (czesci || []).forEach(function (p) { mapa[p.kategoria] = zaokr((mapa[p.kategoria] || 0) + p.kwota); });
+    lista = Object.keys(mapa).map(function (k) { return { kategoria: k, kwota: mapa[k] }; });
+    if (lista.length < 2 || !(suma > 0)) return { podzial: [], uwaga: '' };
+    var razem = zaokr(lista.reduce(function (s, p) { return s + p.kwota; }, 0)), roznica = zaokr(suma - razem);
+    if (Math.abs(roznica) < 0.01) return { podzial: lista, uwaga: '' };
+    var cel = lista.find(function (p) { return p.kategoria === glowna; });
+    var najw = lista.slice().sort(function (a, b) { return b.kwota - a.kwota; })[0];
+    if (roznica > 0) {
+      if (!cel) { if (glowna) { cel = { kategoria: glowna, kwota: 0 }; lista.push(cel); } else cel = najw; }
+      cel.kwota = zaokr(cel.kwota + roznica);
+      return { podzial: lista, uwaga: 'Brakujące ' + roznica.toFixed(2).replace('.', ',') + ' dopisane do kategorii ' + cel.kategoria + '.' };
+    }
+    if (!cel) cel = najw;
+    if (cel.kwota + roznica >= 0.01) {
+      cel.kwota = zaokr(cel.kwota + roznica);
+      return { podzial: lista, uwaga: 'Nadwyżka ' + (-roznica).toFixed(2).replace('.', ',') + ' odjęta od kategorii ' + cel.kategoria + '.' };
+    }
+    return { podzial: [], uwaga: 'Podział nie zgadzał się z kwotą, więc zapiszę jeden wpis.' };
+  }
+  function przeliczPodzial(zaznacz, uwagaSerwera) {
+    if (!podzialOryg.length) { podzial = []; $('split').style.display = 'none'; sprawdz(); return; }
+    var bylo = $('dziel') ? $('dziel').checked : true;
+    var w = dopasujPodzial(podzialOryg, kwotaLiczba(), kategoria);
+    podzial = w.podzial;
+    var uwaga = w.uwaga || (zaznacz ? uwagaSerwera : '') || '';
+    var wal = $('waluta').value;
+    if (podzial.length > 1) {
+      $('split').innerHTML = '<label><input type="checkbox" id="dziel"' + (zaznacz || bylo ? ' checked' : '') + '> Podziel na ' + podzial.length + ' wpisy: ' +
+        podzial.map(function (p) { return esc(p.kategoria) + ' ' + p.kwota.toFixed(2).replace('.', ',') + ' ' + wal; }).join(', ') +
+        ' <small style="color:var(--muted)">(razem ' + zaokr(podzial.reduce(function (s, p) { return s + p.kwota; }, 0)).toFixed(2).replace('.', ',') + ')</small></label>' +
+        (uwaga ? '<div style="color:var(--muted);font-size:12px;margin-top:6px">' + esc(uwaga) + '</div>' : '');
+    } else {
+      $('split').innerHTML = uwaga ? '<div style="color:var(--muted);font-size:12px">' + esc(uwaga) + '</div>' : '';
+    }
+    $('split').style.display = $('split').innerHTML ? 'block' : 'none';
+    rysujAlko();
+  }
+
+  var STOP_KONTR = ' przelew krajowy blik telefon numer odbiorca nadawca tytulem platnosc karta karty obciazenie zakup zakupy sklep www com net polska poland oddzial transakcja faktura ';
+  function tokenyKontrahenta(opis) {
+    var s = String(opis || '').replace(/^\s*odbiorca\s*:\s*/i, '').split(/\s[–—-]\s|tytu[łl]em\s*:/i)[0];
+    s = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, ' ').trim();
+    return s.split(' ').filter(function (w) { return w.length >= 3 && !/\d/.test(w) && STOP_KONTR.indexOf(' ' + w + ' ') < 0; });
+  }
+  function podpowiedz() {
+    var opis = $('opis').value.toLowerCase().trim(); $('hint').textContent = '';
+    if (!D || !opis || recznieWybrana) return;
+    var dozwolone = D.kategorie.filter(function (k) { return k.typ === typ; }).map(function (k) { return k.nazwa; });
+    var ok = function (k) { return k && dozwolone.indexOf(k) >= 0; };
+    var N = D.nauka || { p: {}, t: {} }, tk = tokenyKontrahenta(opis), wynik = null;
+    // 1) ten sam kontrahent co wcześniej (ostatnio wybrana kategoria)
+    if (tk.length && ok(N.p[typ + '|' + tk.slice(0, 3).join(' ')])) wynik = { k: N.p[typ + '|' + tk.slice(0, 3).join(' ')], z: tk.slice(0, 3).join(' ') };
+    // 2) reguły z arkusza „Reguły”
+    if (!wynik) {
+      var best = null;
+      D.reguly.forEach(function (r) {
+        if (opis.indexOf(r.klucz) >= 0 && ok(r.kategoria) && (!best || r.klucz.length > best.klucz.length)) best = r;
+      });
+      if (best) wynik = { k: best.kategoria, z: best.klucz };
+    }
+    // 3) pojedyncze słowo, które w historii prawie zawsze ma tę samą kategorię
+    for (var i = 0; !wynik && i < Math.min(tk.length, 3); i++) if (ok(N.t[typ + '|' + tk[i]])) wynik = { k: N.t[typ + '|' + tk[i]], z: tk[i] };
+    if (wynik) { kategoria = wynik.k; $('hint').textContent = 'Podpowiedź: ' + wynik.k + ' (z historii: „' + wynik.z + '”)'; rysujKategorie(); }
+  }
+
+  var ZDJ = null;
+  function wyczyscFormularz() {
+    ZDJ = null; etykietaRecznie = false;
+    $('kwota').value = ''; $('opis').value = ''; $('hint').textContent = ''; $('waluta').value = 'PLN'; $('przelicz').textContent = '';
+    kategoria = null; recznieWybrana = false; zrodlo = 'ręcznie'; podzial = []; podzialOryg = []; alkoKwota = ''; alkoPomn = false; alkoWybor = null; alkoKand = null; alkoKlucz = '';
+    $('split').style.display = 'none'; $('split').innerHTML = ''; $('form-sub').textContent = 'Wpisz ręcznie. Paragon lub wyciąg wczytasz poniżej.';
+    $('data').value = D.dzis; etykietaAuto(); rysujKategorie();
+  }
+
+  $('typy').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    typ = b.dataset.typ; recznieWybrana = false;
+    Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+    rysujKategorie(); podpowiedz();
+  });
+  $('kategorie').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    kategoria = b.dataset.kat; recznieWybrana = true; $('hint').textContent = ''; rysujKategorie();
+    if (podzialOryg.length) przeliczPodzial(false);
+  });
+  $('kwota').addEventListener('input', function () { sprawdz(); przelicz(); if (podzialOryg.length) przeliczPodzial(false); infoAlko(); if (alkoPomn && alkoKand) listaJedzenia(); sprawdz(); });
+  $('waluta').addEventListener('change', przelicz);
+  $('data').addEventListener('change', przelicz);
+
+  function przelicz() {
+    clearTimeout(tKurs);
+    var w = $('waluta').value, k = kwotaLiczba();
+    if (w === 'PLN') { $('przelicz').textContent = ''; return; }
+    if (!(k > 0)) { $('przelicz').textContent = 'Przeliczę na złote po kursie średnim NBP z dnia zakupu'; return; }
+    tKurs = setTimeout(function () {
+      $('przelicz').textContent = 'Sprawdzam kurs NBP…';
+      run(function (r) {
+        if ($('waluta').value !== w) return;
+        $('przelicz').textContent = '≈ ' + zl(kwotaLiczba() * r.kurs) + ' (1 ' + w + ' = ' + String(r.kurs).replace('.', ',') + ' zł, NBP ' + r.dzien + ')';
+      }, function (e) { $('przelicz').textContent = e.message; }).getKurs(w, $('data').value);
+    }, 500);
+  }
+  $('opis').addEventListener('input', podpowiedz);
+  $('osoba').addEventListener('change', rysujKonta);
+  ['data', 'osoba', 'waluta'].forEach(function (id) { $(id).addEventListener('change', function () { if ($('alko').innerHTML) rysujAlko(); }); });
+  $('split').addEventListener('change', sprawdz);
+
+  $('zapisz').addEventListener('click', function () {
+    var btn = this; btn.disabled = true; btn.textContent = 'Zapisuję…';
+    var baza = { typ: typ, opis: $('opis').value, data: $('data').value, osoba: $('osoba').value, konto: $('konto').value, zrodlo: zrodlo, waluta: $('waluta').value, etykieta: $('etykieta').value.trim() };
+    var foto = zrodlo === 'paragon' ? ZDJ : null, zapisaneId = [];
+    if (podzialOryg.length) przeliczPodzial(false);
+    var wpisy = (podzial.length > 1 && $('dziel') && $('dziel').checked)
+      ? podzial.map(function (p) { return Object.assign({}, baza, { kwota: p.kwota, kategoria: p.kategoria }); })
+      : (typ === 'Wydatek' && kategoria === 'Jedzenie' && alkoLiczba() > 0 && alkoLiczba() < kwotaLiczba())
+        ? [Object.assign({}, baza, { kwota: Math.round((kwotaLiczba() - alkoLiczba()) * 100) / 100, kategoria: 'Jedzenie' }),
+           Object.assign({}, baza, { kwota: alkoLiczba(), kategoria: 'Alkohol' })]
+        : [Object.assign({}, baza, { kwota: kwotaLiczba(), kategoria: kategoria },
+            typ === 'Wydatek' && kategoria === 'Alkohol' && alkoPomn && alkoWybor ? { pomniejszId: alkoWybor } : {})];
+    function zapiszWpisy() {
+      (function nastepny(i) {
+        run(function (d) {
+          zapisaneId.push(d.id);
+          if (i + 1 < wpisy.length) return nastepny(i + 1);
+          D.ostatnie = d.ostatnie; D.miesiac = d.miesiac; S = null;
+          if (baza.etykieta && (D.etykietyNazwy || []).indexOf(baza.etykieta) < 0) { D.etykietyNazwy = (D.etykietyNazwy || []).concat([baza.etykieta]); rysujEtykietyForm(); rysujFiltry(); }
+          NOWE = zapisaneId.slice(); setTimeout(function () { NOWE = []; }, 3000);
+          zamknijArkusz(); rysujDane(); wyczyscFormularz();
+          btn.textContent = 'Zapisz'; toast(wpisy.length > 1 ? 'Zapisano ' + wpisy.length + ' wpisy' : 'Zapisano');
+          if (foto) {
+            run(function (url) {
+              D.ostatnie.forEach(function (t) { if (zapisaneId.indexOf(t.id) >= 0) t.zdjecie = url; }); rysujDane();
+              toast('Zapisano. Zdjęcie paragonu jest na Dysku.');
+            }, function (e) { toast('Wpis zapisany, ale zdjęcia nie udało się zapisać na Dysku: ' + (e && e.message ? e.message : '')); })
+              .zapiszZdjecie(zapisaneId, foto, 'image/jpeg');
+          }
+        }).addTransaction(wpisy[i]);
+      })(0);
+    }
+    // ostrzeżenie o możliwym duplikacie (nie blokuje; błąd sprawdzania nie przeszkadza w zapisie)
+    var sprawdzane = wpisy.map(function (w) { return { typ: w.typ, data: w.data, kwota: w.kwota, waluta: w.waluta, kategoria: w.kategoria, opis: w.opis }; });
+    run(function (dupy) {
+      if (dupy && dupy.length) {
+        var kw = function (n, w) { return n.toFixed(2).replace('.', ',') + ' ' + (w && w !== 'PLN' ? w : 'zł'); };
+        var tekst = 'Wygląda na duplikat. W arkuszu już jest:\n\n' + dupy.map(function (x) {
+          var e = x.istnieje;
+          return '• ' + e.data + ', ' + (e.opis || e.kategoria) + ', ' + (e.waluta ? kw(e.kwotaOryg, e.waluta) + ' (' + kw(e.kwota) + ')' : kw(e.kwota)) + ', ' + e.osoba +
+            '\n  (nowy wpis: ' + (x.nowy.opis || x.nowy.kategoria) + ', ' + kw(x.nowy.kwota, x.nowy.waluta) + ')';
+        }).join('\n') + '\n\nZapisać mimo to?';
+        if (!confirm(tekst)) { btn.textContent = 'Zapisz'; sprawdz(); toast('Nie zapisano'); return; }
+      }
+      zapiszWpisy();
+    }, zapiszWpisy).sprawdzDuplikaty(sprawdzane);
+  });
+
+  function odswiez(d) {
+    D.ostatnie = d.ostatnie; D.miesiac = d.miesiac; S = null; rysujDane();
+    if ($('v-historia').classList.contains('on')) szukaj();
+  }
+  function usun(id) {
+    run(function (d) {
+      odswiez(d);
+      toast(d.info || 'Usunięto', { tekst: 'Cofnij', fn: function () {
+        overlay(true, 'Przywracam…');
+        run(function (r) { overlay(false); odswiez(r); toast(r.info || 'Przywrócono wpis'); }).przywrocWpis(d.usuniety);
+      } });
+    }).deleteTransaction(Number(id));
+  }
+  var ignorujKlik = false, otwarty = null, sw = null;
+  function przesun(li, x, anim) {
+    var wc = li.querySelector('.wc'); if (!wc) return;
+    wc.style.transition = anim ? 'transform .2s ease' : 'none';
+    wc.style.transform = x ? 'translateX(' + x + 'px)' : '';
+    li.classList.toggle('w-lewo', x < 0); li.classList.toggle('w-prawo', x > 0);
+    if (!x && anim) setTimeout(function () { if (!wc.style.transform) { li.classList.remove('w-lewo', 'w-prawo'); } }, 220);
+  }
+  function zamknijOtwarty() { if (otwarty) { przesun(otwarty, 0, true); otwarty = null; } }
+  function klikWiersza(e) {
+    if (ignorujKlik) return;
+    if (e.target.closest('a')) return;
+    var li = e.target.closest('li[data-id]'); if (!li) return;
+    if (e.target.closest('.t-us') || e.target.closest('.del')) { otwarty = null; return usun(li.dataset.id); }
+    if (otwarty === li && !e.target.closest('.t-ed')) { zamknijOtwarty(); return; }
+    otwarty = null; przesun(li, 0, false);
+    edytuj(Number(li.dataset.id));
+  }
+  function dotykStart(e) {
+    var li = e.target.closest('li[data-id]'); if (!li || e.touches.length > 1) return;
+    if (otwarty && otwarty !== li) zamknijOtwarty();
+    var t = e.touches[0], wc = li.querySelector('.wc');
+    var baza = otwarty === li ? (parseFloat((wc.style.transform || '').replace(/[^-\d.]/g, '')) || 0) : 0;
+    sw = { li: li, x0: t.clientX, y0: t.clientY, x: baza, baza: baza, tryb: null };
+    sw.timer = setTimeout(function () {
+      if (!sw || sw.tryb) return;
+      sw.tryb = 'dlugi'; ignorujKlik = true; setTimeout(function () { ignorujKlik = false; }, 600);
+      if (navigator.vibrate) try { navigator.vibrate(25); } catch (er) {}
+      powtorz(WPISY[Number(li.dataset.id)]);
+    }, 550);
+  }
+  function dotykRuch(e) {
+    if (!sw) return;
+    var t = e.touches[0], dx = t.clientX - sw.x0, dy = t.clientY - sw.y0;
+    if (!sw.tryb) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      clearTimeout(sw.timer);
+      sw.tryb = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+    }
+    if (sw.tryb !== 'x') return;
+    e.preventDefault();
+    var w = sw.li.offsetWidth * 0.9;
+    sw.x = Math.max(-w, Math.min(w, sw.baza + dx));
+    przesun(sw.li, sw.x, false);
+  }
+  function dotykKoniec() {
+    if (!sw) return;
+    clearTimeout(sw.timer);
+    var s0 = sw; sw = null;
+    if (s0.tryb !== 'x') return;
+    ignorujKlik = true; setTimeout(function () { ignorujKlik = false; }, 400);
+    var li = s0.li, x = s0.x, prog = Math.min(150, li.offsetWidth * 0.42), id = Number(li.dataset.id);
+    lsSet('portfelik_gesty', '1');
+    if (x <= -prog) { przesun(li, -li.offsetWidth, true); otwarty = null; setTimeout(function () { usun(id); }, 180); }
+    else if (x >= prog) { przesun(li, 0, true); otwarty = null; edytuj(id); }
+    else if (Math.abs(x) >= 40) { przesun(li, x < 0 ? -96 : 96, true); otwarty = li; }
+    else { przesun(li, 0, true); if (otwarty === li) otwarty = null; }
+  }
+  ['ostatnie', 'h-lista'].forEach(function (id) {
+    $(id).addEventListener('click', klikWiersza);
+    $(id).addEventListener('touchstart', dotykStart, { passive: true });
+    $(id).addEventListener('touchmove', dotykRuch, { passive: false });
+    $(id).addEventListener('touchend', dotykKoniec);
+    $(id).addEventListener('touchcancel', dotykKoniec);
+    $(id).addEventListener('contextmenu', function (e) { if (DOTYK.matches && e.target.closest('li[data-id]')) e.preventDefault(); });
+  });
+  document.addEventListener('touchstart', function (e) { if (otwarty && !otwarty.contains(e.target)) zamknijOtwarty(); }, { passive: true });
+
+  /* podpowiedź gestów: raz, przy pierwszym wejściu na telefonie */
+  var podpPokazana = false;
+  function podpowiedzGestow() {
+    if (!DOTYK.matches || podpPokazana || ls('portfelik_gesty')) return;
+    var li = $('ostatnie').querySelector('li[data-id]'); if (!li) return;
+    podpPokazana = true;
+    $('gest-podp').innerHTML = '<div class="podp"><b>Gesty na liście</b><p>Przesuń wpis w lewo, żeby go usunąć, a w prawo, żeby go edytować. ' +
+      'Przytrzymaj wpis, żeby dodać go jeszcze raz z dzisiejszą datą. Dotknięcie wpisu też otwiera edycję.</p><button id="gest-ok">OK, rozumiem</button></div>';
+    $('gest-ok').addEventListener('click', function () { lsSet('portfelik_gesty', '1'); $('gest-podp').innerHTML = ''; });
+    setTimeout(function () {
+      var l = $('ostatnie').querySelector('li[data-id]'); if (!l) return;
+      przesun(l, -96, true);
+      setTimeout(function () { przesun(l, 0, true);
+        setTimeout(function () { przesun(l, 96, true); setTimeout(function () { przesun(l, 0, true); }, 900); }, 450); }, 1100);
+    }, 700);
+  }
+
+  /* powtórzenie wpisu z dzisiejszą datą */
+  function powtorz(t) {
+    if (!t) return;
+    $('edytor').classList.add('hidden');
+    if (!$('v-glowna').classList.contains('on')) idzDo('glowna');
+    wyczyscFormularz();
+    typ = t.typ === 'Przelew własny' ? 'Wydatek' : t.typ;
+    Array.prototype.forEach.call($('typy').children, function (x) { x.classList.toggle('on', x.dataset.typ === typ); });
+    if (t.waluta && t.waluta !== 'PLN' && t.kwotaOryg) {
+      if (!Array.prototype.some.call($('waluta').options, function (o) { return o.value === t.waluta; })) { var o = document.createElement('option'); o.textContent = t.waluta; $('waluta').appendChild(o); }
+      $('waluta').value = t.waluta; $('kwota').value = String(t.kwotaOryg).replace('.', ',');
+    } else $('kwota').value = String(t.kwota).replace('.', ',');
+    $('opis').value = (t.opis || '').replace(/^'/, '');
+    kategoria = t.kategoria; recznieWybrana = true;
+    $('osoba').value = t.osoba; rysujKonta();
+    if (Array.prototype.some.call($('konto').options, function (o) { return o.value === t.konto; })) $('konto').value = t.konto;
+    rysujKategorie(); przelicz(); sprawdz();
+    $('form-sub').textContent = 'Kopia wpisu z ' + t.data + ' z dzisiejszą datą. Sprawdź kwotę i zapisz.';
+    otworzArkusz(false);
+    if (!MOBILE.matches) { $('formularz').scrollIntoView({ behavior: 'smooth' }); }
+    toast('Wpis skopiowany: sprawdź i zapisz');
+  }
+
+  /* arkusz „Dodaj wpis” na telefonie + klawiatura numeryczna */
+  function otworzArkusz(zKlawiatura) {
+    if (!MOBILE.matches) return;
+    document.body.classList.add('arkusz');
+    $('formularz').scrollTop = 0;
+    pokazKlaw(!!zKlawiatura);
+  }
+  function zamknijArkusz() {
+    if (!document.body.classList.contains('arkusz')) return;
+    document.body.classList.remove('arkusz'); pokazKlaw(false);
+    if (document.activeElement && $('formularz').contains(document.activeElement)) document.activeElement.blur();
+  }
+  function pokazKlaw(on) {
+    on = on && trybKlaw();
+    $('klaw').classList.toggle('on', on); $('kwota').classList.toggle('aktywna', on);
+    if (on) etykietaKlaw();
+  }
+  function etykietaKlaw() { $('k-ok').textContent = $('zapisz').disabled ? 'Gotowe' : 'Zapisz'; }
+  $('fab').addEventListener('click', function () {
+    if (!$('v-glowna').classList.contains('on')) idzDo('glowna');
+    otworzArkusz(!$('kwota').value);
+  });
+  $('arkusz-tlo').addEventListener('click', zamknijArkusz);
+  $('f-zamknij').addEventListener('click', zamknijArkusz);
+  $('f-aparat').addEventListener('click', function () { $('f-foto').click(); });
+  $('kwota').addEventListener('click', function () {
+    if (!trybKlaw()) return;
+    if (document.activeElement && document.activeElement !== $('kwota')) document.activeElement.blur();
+    pokazKlaw(true);
+  });
+  $('formularz').addEventListener('focusin', function (e) { if (e.target !== $('kwota') && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) pokazKlaw(false); });
+  $('klaw').addEventListener('pointerdown', function (e) { e.preventDefault(); });
+  $('klaw').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var k = b.dataset.k, v = $('kwota').value;
+    if (k === 'ok') { if (!$('zapisz').disabled) $('zapisz').click(); else pokazKlaw(false); return; }
+    if (k === 'del') v = v.slice(0, -1);
+    else if (k === ',') { if (v.indexOf(',') < 0) v = (v || '0') + ','; }
+    else { if (/,\d\d$/.test(v) || v.replace(',', '').length >= 9) return; v = v === '0' ? k : v + k; }
+    $('kwota').value = v; $('kwota').dispatchEvent(new Event('input'));
+  });
+
+  /* najczęstsze opisy jako chipsy */
+  function rysujCzeste() {
+    var q = $('opis').value.toLowerCase().trim();
+    var lista = (D && D.czeste || []).filter(function (c) { return c.typ === typ && (!q || (c.opis.toLowerCase().indexOf(q) >= 0 && c.opis.toLowerCase() !== q)); }).slice(0, 8);
+    $('czeste').innerHTML = lista.map(function (c, i) { return '<button class="chip" data-i="' + D.czeste.indexOf(c) + '"><i style="background:' + kolor(c.kategoria) + '"></i>' + esc(c.opis) + '</button>'; }).join('');
+    $('czeste').style.display = lista.length ? '' : 'none';
+  }
+  $('czeste').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var c = D.czeste[Number(b.dataset.i)]; if (!c) return;
+    $('opis').value = c.opis;
+    if (D.kategorie.some(function (k) { return k.nazwa === c.kategoria && k.typ === typ; })) { kategoria = c.kategoria; recznieWybrana = true; }
+    $('hint').textContent = ''; rysujKategorie(); sprawdz();
+    if (!$('kwota').value) { if (trybKlaw()) pokazKlaw(true); else $('kwota').focus(); }
+  });
+  $('opis').addEventListener('input', rysujCzeste);
+
+  /* ---------------- edycja wpisu ---------------- */
+  var eId = null, eTyp = 'Wydatek';
+  function opcjeKatEdytora(wybrana) {
+    var lista = D.kategorie.filter(function (k) { return k.typ === eTyp; }).map(function (k) { return k.nazwa; });
+    if (wybrana && lista.indexOf(wybrana) < 0) lista.push(wybrana);
+    $('e-kat').innerHTML = lista.map(function (k) { return '<option' + (k === wybrana ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+  }
+  function edytuj(id) {
+    var t = WPISY[id]; if (!t) return;
+    eId = id; eTyp = t.typ === 'Przelew własny' ? 'Wydatek' : t.typ;
+    Array.prototype.forEach.call($('e-typy').children, function (x) { x.classList.toggle('on', x.dataset.typ === eTyp); });
+    $('e-kwota').value = String(t.kwota).replace('.', ',');
+    $('e-opis').value = (t.opis || '').replace(/^'/, '');
+    $('e-data').value = t.data;
+    $('e-osoba').innerHTML = ['Maciek', 'Natalia'].map(function (o) { return '<option' + (o === t.osoba ? ' selected' : '') + '>' + o + '</option>'; }).join('');
+    $('e-et').value = t.etykieta || '';
+    opcjeKatEdytora(t.kategoria);
+    $('e-info').textContent = t.waluta ? 'Wpis w walucie: ' + String(t.kwotaOryg).replace('.', ',') + ' ' + t.waluta + '. Kwotę poprawiasz w złotych.' : '';
+    $('edytor').classList.remove('hidden');
+  }
+  $('e-typy').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; eTyp = b.dataset.typ;
+    Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+    opcjeKatEdytora('');
+  });
+  $('e-anuluj').addEventListener('click', function () { $('edytor').classList.add('hidden'); });
+  $('e-powtorz').addEventListener('click', function () { powtorz(WPISY[eId]); });
+  $('edytor').addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
+  $('e-zapisz').addEventListener('click', function () {
+    var kw = parseFloat($('e-kwota').value.replace(/\s/g, '').replace(',', '.'));
+    if (!(kw > 0)) { toast('Podaj kwotę większą od zera'); return; }
+    if (!$('e-kat').value || !$('e-data').value) { toast('Uzupełnij kategorię i datę'); return; }
+    var btn = this; btn.disabled = true;
+    run(function (d) {
+      btn.disabled = false; $('edytor').classList.add('hidden'); odswiez(d);
+      toast('Zapisano zmiany', { tekst: 'Cofnij', fn: function () {
+        run(function (r) { odswiez(r); toast('Cofnięto zmiany'); }).przywrocWpis(d.poprzedni);
+      } });
+    }, function (e) { btn.disabled = false; blad(e); })
+      .updateTransaction({ id: eId, typ: eTyp, kwota: kw, kategoria: $('e-kat').value, opis: $('e-opis').value, data: $('e-data').value,
+        osoba: $('e-osoba').value, etykieta: $('e-et').value.trim() });
+  });
+
+  /* ---------------- etykiety w formularzu ---------------- */
+  var etykietaRecznie = false;
+  function nazwyEtykiet() {
+    var m = {}; (D.etykiety || []).forEach(function (e) { m[e.nazwa] = 1; }); (D.etykietyNazwy || []).forEach(function (n) { m[n] = 1; });
+    return Object.keys(m).sort();
+  }
+  function rysujEtykietyForm() { $('et-lista').innerHTML = nazwyEtykiet().map(function (n) { return '<option value="' + esc(n) + '">'; }).join(''); }
+  function etykietaNaDzien(d) {
+    var l = (D.etykiety || []).filter(function (e) { return e.od && e.do && e.od <= d && d <= e.do; }).sort(function (a, b) { return a.od < b.od ? 1 : -1; });
+    return l.length ? l[0].nazwa : '';
+  }
+  function etykietaAuto() { if (!etykietaRecznie) $('etykieta').value = etykietaNaDzien($('data').value); }
+  $('etykieta').addEventListener('input', function () { etykietaRecznie = true; });
+  $('data').addEventListener('change', etykietaAuto);
+
+  /* ---------------- paragon ---------------- */
+  $('btn-foto').addEventListener('click', function () { $('f-foto').click(); });
+  $('btn-galeria').addEventListener('click', function () { $('f-galeria').click(); });
+  $('f-foto').addEventListener('change', wczytajZdjecie);
+  $('f-galeria').addEventListener('change', wczytajZdjecie);
+
+  function wczytajZdjecie(e) {
+    var plik = e.target.files[0]; e.target.value = ''; if (!plik) return;
+    if (D && !D.maKlucz) { toast('Najpierw dodaj klucz Gemini w ustawieniach skryptu'); return; }
+    overlay(true, 'Czytam paragon…');
+    var img = new Image(), url = URL.createObjectURL(plik);
+    img.onload = function () {
+      var max = 1600, s = Math.min(1, max / Math.max(img.width, img.height));
+      var c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      var b64 = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+      ZDJ = b64;
+      run(wypelnijZParagonu).analyzeReceipt(b64, 'image/jpeg');
+    };
+    img.onerror = function () { overlay(false); toast('Nie udało się otworzyć zdjęcia'); };
+    img.src = url;
+  }
+
+  function wypelnijZParagonu(r) {
+    overlay(false);
+    typ = 'Wydatek';
+    Array.prototype.forEach.call($('typy').children, function (x) { x.classList.toggle('on', x.dataset.typ === 'Wydatek'); });
+    $('kwota').value = r.suma ? String(r.suma.toFixed(2)).replace('.', ',') : '';
+    $('opis').value = r.sklep || '';
+    if (r.data) $('data').value = r.data;
+    etykietaAuto();
+    $('waluta').value = Array.prototype.some.call($('waluta').options, function (o) { return o.value === r.waluta; }) ? r.waluta : 'PLN';
+    if (r.waluta && r.waluta !== 'PLN' && $('waluta').value === 'PLN') { var o = document.createElement('option'); o.textContent = r.waluta; $('waluta').appendChild(o); $('waluta').value = r.waluta; }
+    kategoria = r.kategoria || null; recznieWybrana = !!r.kategoria; zrodlo = 'paragon';
+    podzialOryg = r.podzialOryg || r.podzial || [];
+    $('hint').textContent = '';
+    // podział zawsze od nowa ze sprawdzeniem sumy (jak na serwerze)
+    przeliczPodzial(true, r.uwagaPodzialu);
+    $('form-sub').textContent = 'Odczytano z paragonu' + (r.pewnosc === 'niska' ? ' (niepewnie)' : '') + '. Sprawdź i zapisz.';
+    rysujKategorie(); przelicz();
+    otworzArkusz(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------------- historia ---------------- */
+  var tSzukaj = null;
+  function filtry() {
+    return { fraza: $('h-q').value, miesiac: $('h-m').value, kategoria: $('h-kat').value, osoba: $('h-osoba').value, typ: $('h-typ').value,
+      etykieta: $('h-et').value, od: $('h-od').value, do: $('h-do').value, min: $('h-min').value.replace(',', '.').trim(), max: $('h-max').value.replace(',', '.').trim() };
+  }
+  function rysujFiltry() {
+    var opt = function (lista, wszystkie) { return '<option value="">' + wszystkie + '</option>' + lista.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); };
+    var kat = D.kategorie.map(function (k) { return k.nazwa; });
+    var w = {}; kat = kat.filter(function (k) { return !w[k] && (w[k] = 1); });
+    var keep = { kat: $('h-kat').value, os: $('h-osoba').value, et: $('h-et').value };
+    $('h-kat').innerHTML = opt(kat, 'wszystkie'); $('h-osoba').innerHTML = opt(['Maciek', 'Natalia'], 'oboje'); $('h-et').innerHTML = opt(nazwyEtykiet(), 'wszystkie');
+    $('h-kat').value = keep.kat; $('h-osoba').value = keep.os; $('h-et').value = keep.et;
+  }
+  var DNI = ['niedz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'];
+  function poDniach(wpisy) {
+    var h = '', i = 0;
+    while (i < wpisy.length) {
+      var d = wpisy[i].data, grupa = [];
+      while (i < wpisy.length && wpisy[i].data === d) grupa.push(wpisy[i++]);
+      var wyd = 0, wpl = 0; grupa.forEach(function (t) { if (t.typ === 'Wydatek') wyd += t.kwota; else if (t.typ === 'Wpływ') wpl += t.kwota; });
+      var dt = new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
+      h += '<li class="dzien"><span>' + DNI[dt.getDay()] + ' ' + dt.getDate() + ' ' + MIES3[dt.getMonth()] + (d.slice(0, 4) !== D.dzis.slice(0, 4) ? ' ' + d.slice(0, 4) : '') +
+        '</span><span>' + (wyd ? '−' + zl(wyd, true) : '') + (wpl ? (wyd ? ' · ' : '') + '+' + zl(wpl, true) : '') + '</span></li>' + grupa.map(wiersz).join('');
+    }
+    return h;
+  }
+  function zmienMiesHist(d) {
+    var m = $('h-m').value || D.dzis.slice(0, 7);
+    if (!$('h-m').value && d < 0) d = 0;
+    var cel = przesunMies(m, d);
+    if (cel > D.dzis.slice(0, 7)) return;
+    $('h-m').value = cel; szukaj();
+  }
+  $('h-m-prev').addEventListener('click', function () { zmienMiesHist(-1); });
+  $('h-m-next').addEventListener('click', function () { zmienMiesHist(1); });
+  var szukajNr = 0;
+  function szukaj() {
+    var nr = ++szukajNr;
+    $('h-lista').innerHTML = '<li><div class="sk" style="width:60%"></div><div class="sk" style="width:35%;height:10px"></div></li><li><div class="sk" style="width:50%"></div><div class="sk" style="width:40%;height:10px"></div></li>';
+    run(function (r) {
+      if (nr !== szukajNr) return;
+      $('h-lista').innerHTML = poDniach(r.wpisy) || '<li>Nic nie znaleziono</li>';
+      var f = filtry(), aktywne = Object.keys(f).some(function (k) { return f[k] !== ''; });
+      $('h-info').textContent = r.liczba + (r.liczba === 1 ? ' wpis' : ' wpisów') + (r.liczba > r.wpisy.length ? ' (pokazano ' + r.wpisy.length + ')' : '') +
+        (r.wydatki || r.wplywy ? ' · wydatki ' + zl(r.wydatki, true) + (r.wplywy ? ' · wpływy ' + zl(r.wplywy, true) : '') : '');
+    }).searchHistory(filtry());
+  }
+  ['h-q', 'h-min', 'h-max'].forEach(function (id) { $(id).addEventListener('input', function () { clearTimeout(tSzukaj); tSzukaj = setTimeout(szukaj, 400); }); });
+  ['h-m', 'h-kat', 'h-osoba', 'h-typ', 'h-et', 'h-od', 'h-do'].forEach(function (id) { $(id).addEventListener('change', szukaj); });
+  $('h-wyczysc').addEventListener('click', function () {
+    ['h-q', 'h-m', 'h-kat', 'h-osoba', 'h-typ', 'h-et', 'h-od', 'h-do', 'h-min', 'h-max'].forEach(function (id) { $(id).value = ''; }); szukaj();
+  });
+  $('h-csv').addEventListener('click', function () {
+    overlay(true, 'Przygotowuję plik…');
+    run(function (txt) {
+      overlay(false);
+      var blob = new Blob([txt], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'portfelik-' + D.dzis + '.csv'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      toast('Pobrano plik CSV');
+    }).exportCsv(filtry());
+  });
+
+  /* ---------------- statystyki ---------------- */
+  function mies(m) { return S.miesiace.find(function (x) { return x.m === m; }); }
+  function sumaWyd(x) { return x ? Object.keys(x.wyd).reduce(function (s, k) { return s + x.wyd[k]; }, 0) : 0; }
+  function miesiaceRoku(r) { var a = []; for (var i = 1; i <= 12; i++) a.push(r + '-' + ('0' + i).slice(-2)); return a; }
+
+  function initStaty() {
+    var lata = []; S.miesiace.forEach(function (x) { var y = x.m.slice(0, 4); if (lata.indexOf(y) < 0) lata.push(y); });
+    var ost = S.miesiace[S.miesiace.length - 1].m;
+    wybranyRok = ost.slice(0, 4); wybranyMies = ost;
+    $('lata').innerHTML = lata.map(function (y) { return '<button data-rok="' + y + '"' + (y === wybranyRok ? ' class="on"' : '') + '>' + y + '</button>'; }).join('');
+    rysujStaty();
+  }
+  $('lata').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    wybranyRok = b.dataset.rok;
+    var ms = miesiaceRoku(wybranyRok).filter(function (m) { return mies(m); });
+    wybranyMies = ms[ms.length - 1];
+    Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+    rysujStaty();
+  });
+  $('zakres').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    zakres = b.dataset.z;
+    Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+    rysujStaty();
+  });
+
+  function rysujStaty() {
+    var ms = miesiaceRoku(wybranyRok).filter(function (m) { return mies(m); });
+    var wyd = 0, wpl = 0; ms.forEach(function (m) { wyd += sumaWyd(mies(m)); wpl += mies(m).wpl; });
+    var stopa = wpl ? Math.round((wpl - wyd) / wpl * 100) : null;
+    $('s-rok').innerHTML = '<h2>Rok ' + wybranyRok + '</h2><p class="sub">' + ms.length + ' mies. z danymi</p><div class="stats">' +
+      '<div class="stat"><small>Wydatki</small><b>' + zl(wyd, true) + '</b></div>' +
+      '<div class="stat"><small>Średnio / mies.</small><b>' + zl(ms.length ? wyd / ms.length : 0, true) + '</b></div>' +
+      '<div class="stat"><small>Stopa oszczędn.</small><b style="color:' + (stopa !== null && stopa < 0 ? 'var(--red)' : 'var(--green)') + '">' + (stopa === null ? '–' : stopa + '%') + '</b></div></div>';
+    rysujSlupki(); rysujDonut(); rysujTlo(); rysujBilans(); rysujLata(); rysujMiejsca(); rysujOsoby();
+  }
+
+  /* --- tooltip --- */
+  function pokazTip(e, html) {
+    var t = $('tip'); t.innerHTML = html; t.style.display = 'block';
+    var p = e.touches ? e.touches[0] : e, x = Math.min(window.innerWidth - t.offsetWidth - 8, p.clientX + 12);
+    t.style.left = Math.max(8, x) + 'px'; t.style.top = Math.max(8, p.clientY - t.offsetHeight - 12) + 'px';
+  }
+  function ukryjTip() { $('tip').style.display = 'none'; }
+
+  /* --- skala osi --- */
+  function skala(max) {
+    if (max <= 0) return { max: 1, kroki: [0, 1] };
+    var p = Math.pow(10, Math.floor(Math.log10(max))), k = [1, 2, 2.5, 5, 10].map(function (x) { return x * p; })
+      .find(function (s) { return max / s <= 5; });
+    var top = Math.ceil(max / k) * k, kroki = []; for (var v = 0; v <= top + 1e-9; v += k) kroki.push(v);
+    return { max: top, kroki: kroki };
+  }
+  function kzl(v) { return v >= 1000 ? (v / 1000).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' tys.' : String(Math.round(v)); }
+
+  /* 1. skumulowane słupki */
+  function rysujSlupki() {
+    var ms = miesiaceRoku(wybranyRok), W = 340, H = 210, L = 38, B = 22, T = 8, pw = (W - L - 4) / 12;
+    var kat = S.kolejnosc.filter(function (k) { return ms.some(function (m) { return mies(m) && mies(m).wyd[k]; }); });
+    var sc = skala(Math.max.apply(null, ms.map(function (m) { return sumaWyd(mies(m)); }).concat([1])));
+    var y = function (v) { return T + (H - T - B) * (1 - v / sc.max); };
+    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">';
+    sc.kroki.forEach(function (v) { s += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--grid)"/><text x="' + (L - 4) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + kzl(v) + '</text>'; });
+    ms.forEach(function (m, i) {
+      var x = L + 2 + i * pw, bw = pw * 0.62, dx = x + (pw - bw) / 2, acc = 0, d = mies(m), sel = m === wybranyMies;
+      s += '<text x="' + (x + pw / 2) + '" y="' + (H - 7) + '" text-anchor="middle"' + (sel ? ' style="fill:var(--ink);font-weight:600"' : '') + '>' + MIES3[i] + '</text>';
+      if (!d) return;
+      var seg = kat.filter(function (k) { return d.wyd[k]; });
+      seg.forEach(function (k, j) {
+        var v = d.wyd[k], y1 = y(acc + v), y0 = y(acc), h = Math.max(0, y0 - y1 - (j ? 1.5 : 0)); acc += v;
+        var top = j === seg.length - 1, r = top ? Math.min(3, h) : 0;
+        s += top ? '<path d="M' + dx + ',' + (y1 + h) + 'V' + (y1 + r) + 'Q' + dx + ',' + y1 + ' ' + (dx + r) + ',' + y1 + 'H' + (dx + bw - r) + 'Q' + (dx + bw) + ',' + y1 + ' ' + (dx + bw) + ',' + (y1 + r) + 'V' + (y1 + h) + 'Z" fill="' + kolor(k) + '"' + (sel ? '' : ' opacity=".85"') + '/>'
+          : '<rect x="' + dx + '" y="' + y1 + '" width="' + bw + '" height="' + h + '" fill="' + kolor(k) + '"' + (sel ? '' : ' opacity=".85"') + '/>';
+      });
+      if (sel) s += '<rect x="' + (x + 1) + '" y="' + T + '" width="' + (pw - 2) + '" height="' + (H - T - B) + '" fill="none" stroke="var(--brand)" stroke-width="1" rx="4"/>';
+      s += '<rect class="hit" data-m="' + m + '" x="' + x + '" y="' + T + '" width="' + pw + '" height="' + (H - T - B + 16) + '" fill="transparent"/>';
+    });
+    s += '</svg><div class="legend">' + kat.map(function (k) { return '<span><i style="background:' + kolor(k) + '"></i>' + esc(k) + '</span>'; }).join('') + '</div>';
+    $('s-slupki').innerHTML = s;
+    Array.prototype.forEach.call($('s-slupki').querySelectorAll('.hit'), function (r) {
+      r.addEventListener('click', function (e) {
+        var d = mies(r.dataset.m); wybranyMies = r.dataset.m;
+        var h = '<b>' + nazwaMies(d.m) + ': ' + zl(sumaWyd(d)) + '</b>' + Object.keys(d.wyd).sort(function (a, b) { return d.wyd[b] - d.wyd[a]; })
+          .map(function (k) { return '<div><span>' + esc(k) + '</span><span>' + zl(d.wyd[k], true) + '</span></div>'; }).join('');
+        rysujStaty(); pokazTip(e, h); e.stopPropagation();
+      });
+    });
+  }
+
+  function zakresMiesiecy() { return zakres === 'm' ? [wybranyMies] : miesiaceRoku(wybranyRok).filter(function (m) { return mies(m); }); }
+  function etykietaZakresu() { return zakres === 'm' ? nazwaMies(wybranyMies) : 'rok ' + wybranyRok; }
+
+  /* 2. pierścień udziałów */
+  function rysujDonut() {
+    var sumy = {}; zakresMiesiecy().forEach(function (m) { var d = mies(m); Object.keys(d.wyd).forEach(function (k) { sumy[k] = (sumy[k] || 0) + d.wyd[k]; }); });
+    var lista = Object.keys(sumy).map(function (k) { return { k: k, v: sumy[k] }; }).sort(function (a, b) { return b.v - a.v; });
+    var tot = lista.reduce(function (s, x) { return s + x.v; }, 0);
+    $('s-udzial-tytul').textContent = 'Udział kategorii: ' + etykietaZakresu();
+    var R = 62, r = 40, cx = 70, cy = 70, a0 = -Math.PI / 2, s = '<svg class="chart" viewBox="0 0 140 140">';
+    lista.forEach(function (x) {
+      var a1 = a0 + x.v / tot * Math.PI * 2, gap = lista.length > 1 ? 0.012 : 0, A = a0 + gap, Bn = a1 - gap, big = Bn - A > Math.PI ? 1 : 0;
+      if (lista.length === 1) { s += '<circle cx="70" cy="70" r="' + ((R + r) / 2) + '" fill="none" stroke="' + kolor(x.k) + '" stroke-width="' + (R - r) + '"/>'; }
+      else s += '<path d="M' + (cx + R * Math.cos(A)) + ',' + (cy + R * Math.sin(A)) + 'A' + R + ',' + R + ' 0 ' + big + ' 1 ' + (cx + R * Math.cos(Bn)) + ',' + (cy + R * Math.sin(Bn)) +
+        'L' + (cx + r * Math.cos(Bn)) + ',' + (cy + r * Math.sin(Bn)) + 'A' + r + ',' + r + ' 0 ' + big + ' 0 ' + (cx + r * Math.cos(A)) + ',' + (cy + r * Math.sin(A)) + 'Z" fill="' + kolor(x.k) + '"/>';
+      a0 = a1;
+    });
+    s += '<text x="70" y="67" text-anchor="middle" style="fill:var(--ink);font-size:13px;font-weight:600">' + zl(tot, true) + '</text><text x="70" y="82" text-anchor="middle">wydatki</text></svg>';
+    $('s-donut').innerHTML = '<div class="donutwrap">' + s + '<div class="rows">' + lista.map(function (x) {
+      return '<div><i style="background:' + kolor(x.k) + '"></i><span>' + esc(x.k) + '</span><span>' + zl(x.v, true) + '</span><small>' + Math.round(x.v / tot * 100) + '%</small></div>';
+    }).join('') + '</div></div>';
+  }
+
+  /* 3. na tle średniej 12 miesięcy */
+  function rysujTlo() {
+    var idx = S.miesiace.findIndex(function (x) { return x.m === wybranyMies; }), poprz = S.miesiace.slice(Math.max(0, idx - 12), idx), d = mies(wybranyMies);
+    $('s-tlo-tytul').textContent = 'Na tle średniej: ' + nazwaMies(wybranyMies);
+    if (!poprz.length) { $('s-tlo').innerHTML = '<p class="sub">Za mało danych do porównania.</p>'; return; }
+    var kat = S.kolejnosc.filter(function (k) { return d.wyd[k] || poprz.some(function (p) { return p.wyd[k]; }); });
+    var rows = kat.map(function (k) { var avg = poprz.reduce(function (s, p) { return s + (p.wyd[k] || 0); }, 0) / poprz.length; return { k: k, v: d.wyd[k] || 0, avg: avg }; })
+      .filter(function (x) { return x.v > 0 || x.avg > 50; });
+    var max = Math.max.apply(null, rows.map(function (x) { return Math.max(x.v, x.avg); }).concat([1]));
+    $('s-tlo').innerHTML = rows.map(function (x) {
+      var proc = x.avg ? Math.round((x.v - x.avg) / x.avg * 100) : null;
+      return '<div><span>' + esc(x.k) + '</span><span class="track"><span class="fill" style="width:' + (x.v / max * 100) + '%;background:' + kolor(x.k) + '"></span><span class="avg" style="left:' + (x.avg / max * 100) + '%"></span></span><em class="' +
+        (proc === null ? '' : proc > 10 ? 'up' : proc < -10 ? 'down' : '') + '">' + zl(x.v, true) + '<br>' + (proc === null ? 'nowe' : (proc > 0 ? '+' : '') + proc + '%') + '</em></div>';
+    }).join('');
+  }
+
+  /* 4. wpływy i wydatki */
+  function rysujBilans() {
+    var ms = miesiaceRoku(wybranyRok), W = 340, H = 190, L = 38, B = 22, T = 8, pw = (W - L - 4) / 12;
+    var sc = skala(Math.max.apply(null, ms.map(function (m) { var d = mies(m); return d ? Math.max(d.wpl, sumaWyd(d)) : 0; }).concat([1])));
+    var y = function (v) { return T + (H - T - B) * (1 - v / sc.max); };
+    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">';
+    sc.kroki.forEach(function (v) { s += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--grid)"/><text x="' + (L - 4) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + kzl(v) + '</text>'; });
+    var stopy = [];
+    ms.forEach(function (m, i) {
+      var x = L + 2 + i * pw, d = mies(m), bw = pw * 0.32;
+      s += '<text x="' + (x + pw / 2) + '" y="' + (H - 7) + '" text-anchor="middle">' + MIES3[i] + '</text>';
+      if (!d) return;
+      var w = sumaWyd(d);
+      s += '<rect x="' + (x + pw / 2 - bw - 1) + '" y="' + y(d.wpl) + '" width="' + bw + '" height="' + (y(0) - y(d.wpl)) + '" fill="#0aac23" rx="2"/>';
+      s += '<rect x="' + (x + pw / 2 + 1) + '" y="' + y(w) + '" width="' + bw + '" height="' + (y(0) - y(w)) + '" fill="#e76624" rx="2"/>';
+      s += '<rect class="hit" data-m="' + m + '" x="' + x + '" y="' + T + '" width="' + pw + '" height="' + (H - T - B) + '" fill="transparent"/>';
+      if (d.wpl) stopy.push(MIES3[i] + ' ' + Math.round((d.wpl - w) / d.wpl * 100) + '%');
+    });
+    s += '</svg><div class="legend"><span><i style="background:#0aac23"></i>Wpływy</span><span><i style="background:#e76624"></i>Wydatki</span></div>' +
+      (stopy.length ? '<p class="sub" style="margin-top:8px">Stopa oszczędności: ' + stopy.join(' · ') + '</p>' : '<p class="sub" style="margin-top:8px">Brak wpływów w tym roku.</p>');
+    $('s-bilans').innerHTML = s;
+    Array.prototype.forEach.call($('s-bilans').querySelectorAll('.hit'), function (r) {
+      r.addEventListener('click', function (e) {
+        var d = mies(r.dataset.m), w = sumaWyd(d);
+        pokazTip(e, '<b>' + nazwaMies(d.m) + '</b><div><span>Wpływy</span><span>' + zl(d.wpl, true) + '</span></div><div><span>Wydatki</span><span>' + zl(w, true) +
+          '</span></div><div><span>Bilans</span><span>' + zl(d.wpl - w, true) + '</span></div>');
+        e.stopPropagation();
+      });
+    });
+  }
+
+  /* 5. ten sam miesiąc w latach */
+  function rysujLata() {
+    var mm = wybranyMies.slice(5), lata = [];
+    S.miesiace.forEach(function (x) { if (x.m.slice(5) === mm) lata.push({ y: x.m.slice(0, 4), v: sumaWyd(x) }); });
+    $('s-lata-tytul').textContent = MIES[Number(mm) - 1].charAt(0).toUpperCase() + MIES[Number(mm) - 1].slice(1) + ' w kolejnych latach';
+    var max = Math.max.apply(null, lata.map(function (l) { return l.v; }).concat([1]));
+    $('s-lata').innerHTML = '<div class="cmp">' + lata.map(function (l, i) {
+      var prev = i ? lata[i - 1].v : null, proc = prev ? Math.round((l.v - prev) / prev * 100) : null;
+      return '<div><span>' + l.y + '</span><span class="track"><span class="fill" style="width:' + (l.v / max * 100) + '%;background:var(--brand)"></span></span><em class="' +
+        (proc === null ? '' : proc > 10 ? 'up' : proc < -10 ? 'down' : '') + '">' + zl(l.v, true) + (proc === null ? '' : '<br>' + (proc > 0 ? '+' : '') + proc + '%') + '</em></div>';
+    }).join('') + '</div>';
+  }
+
+  /* 6. top miejsca */
+  function rysujMiejsca() {
+    var sumy = {}; zakresMiesiecy().forEach(function (m) { mies(m).miejsca.forEach(function (p) { sumy[p[0]] = (sumy[p[0]] || 0) + p[1]; }); });
+    var lista = Object.keys(sumy).map(function (k) { return [k, sumy[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10);
+    $('s-miejsca-tytul').textContent = 'Gdzie wydajemy najwięcej: ' + etykietaZakresu();
+    $('s-miejsca').innerHTML = lista.map(function (p, i) {
+      return '<div><small style="width:auto;text-align:left">' + (i + 1) + '.</small><span>' + esc(p[0]) + '</span><span>' + zl(p[1], true) + '</span><small></small></div>';
+    }).join('') || '<p class="sub">Brak opisów w tym okresie.</p>';
+  }
+
+  /* 7. kto ile */
+  function rysujOsoby() {
+    var sumy = {}; zakresMiesiecy().forEach(function (m) { var o = mies(m).osoby; Object.keys(o).forEach(function (k) { sumy[k] = (sumy[k] || 0) + o[k]; }); });
+    var kol = { Maciek: '#338ced', Natalia: '#e24d8b' }, tot = Object.keys(sumy).reduce(function (s, k) { return s + sumy[k]; }, 0) || 1;
+    var os = Object.keys(sumy).sort();
+    $('s-osoby').innerHTML = '<p class="sub">' + etykietaZakresu() + '</p><div class="people">' + os.map(function (k) { return '<span style="width:' + (sumy[k] / tot * 100) + '%;background:' + (kol[k] || '#7d8590') + '"></span>'; }).join('') +
+      '</div><div class="legend">' + os.map(function (k) { return '<span><i style="background:' + (kol[k] || '#7d8590') + '"></i>' + esc(k) + ': ' + zl(sumy[k], true) + ' (' + Math.round(sumy[k] / tot * 100) + '%)</span>'; }).join('') + '</div>';
+  }
+
+  /* ================= import wyciągów: odczyt plików w przeglądarce ================= */
+
+  // naprawa „krzaków” (UTF-8 odczytany jako Latin-1, znaki _xHHHH_ z Excela)
+  function naprawTekst(s) {
+    s = String(s == null ? '' : s).replace(/_x([0-9A-Fa-f]{4})_/g, function (_, h) { return String.fromCharCode(parseInt(h, 16)); });
+    if (/[ÃÄÅÂ][\u0080-¿]/.test(s)) {
+      try {
+        var b = new Uint8Array(s.length), ok = true;
+        for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c > 255) { ok = false; break; } b[i] = c; }
+        if (ok) { var t = new TextDecoder('utf-8').decode(b); if (t.indexOf('�') < 0 || t.length < s.length) s = t.replace(/�/g, ''); }
+      } catch (e) { /* zostaw jak jest */ }
+    }
+    return s.replace(/ kart$/, ' kartą').trim();
+  }
+  function ascii(s) {
+    return naprawTekst(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9 ]/g, '');
+  }
+
+  // --- minimalny czytnik ZIP (xlsx) ---
+  function inflate(bytes) {
+    var ds = new DecompressionStream('deflate-raw');
+    var stream = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+  function rozpakuj(buf) {
+    var dv = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1;
+    for (var i = u8.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) return Promise.reject(new Error('To nie jest prawidłowy plik Excel.'));
+    var n = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true), pliki = {}, zadania = [];
+    for (var k = 0; k < n; k++) {
+      var metoda = dv.getUint16(p + 10, true), rozm = dv.getUint32(p + 20, true), dl = dv.getUint16(p + 28, true),
+          ex = dv.getUint16(p + 30, true), km = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      var nazwa = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + dl));
+      var start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+      var dane = u8.subarray(start, start + rozm);
+      (function (nazwa, metoda, dane) {
+        zadania.push((metoda === 8 ? inflate(dane) : Promise.resolve(dane)).then(function (b) { pliki[nazwa] = new TextDecoder('utf-8').decode(b); }));
+      })(nazwa, metoda, dane);
+      p += 46 + dl + ex + km;
+    }
+    return Promise.all(zadania).then(function () { return pliki; });
+  }
+  function xlsxWiersze(pliki) {
+    var xml = function (t) { return new DOMParser().parseFromString(t, 'application/xml'); };
+    var ss = [];
+    if (pliki['xl/sharedStrings.xml']) {
+      Array.prototype.forEach.call(xml(pliki['xl/sharedStrings.xml']).getElementsByTagName('si'), function (si) {
+        ss.push(Array.prototype.map.call(si.getElementsByTagName('t'), function (t) { return t.textContent; }).join(''));
+      });
+    }
+    var arkusz = Object.keys(pliki).filter(function (n) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); }).sort()[0];
+    var wiersze = [];
+    Array.prototype.forEach.call(xml(pliki[arkusz]).getElementsByTagName('row'), function (r) {
+      var w = [];
+      Array.prototype.forEach.call(r.getElementsByTagName('c'), function (c) {
+        var ref = c.getAttribute('r'), col = 0, m = /^([A-Z]+)/.exec(ref || '');
+        if (m) for (var i = 0; i < m[1].length; i++) col = col * 26 + m[1].charCodeAt(i) - 64;
+        var v = c.getElementsByTagName('v')[0], t = c.getAttribute('t'), val = '';
+        if (t === 's' && v) val = ss[Number(v.textContent)];
+        else if (t === 'inlineStr') val = Array.prototype.map.call(c.getElementsByTagName('t'), function (x) { return x.textContent; }).join('');
+        else if (v) val = t === 'str' || t === 'b' ? v.textContent : Number(v.textContent);
+        w[(col || w.length + 1) - 1] = val;
+      });
+      for (var j = 0; j < w.length; j++) if (w[j] === undefined) w[j] = '';
+      wiersze.push(w);
+    });
+    return wiersze;
+  }
+
+  // --- CSV ---
+  function csvWiersze(tekst) {
+    var pierwsza = tekst.split(/\r?\n/)[0] || '', sep = [';', ',', '\t'].sort(function (a, b) { return pierwsza.split(b).length - pierwsza.split(a).length; })[0];
+    var wiersze = [], w = [], pole = '', cudz = false;
+    for (var i = 0; i < tekst.length; i++) {
+      var ch = tekst[i];
+      if (cudz) { if (ch === '"') { if (tekst[i + 1] === '"') { pole += '"'; i++; } else cudz = false; } else pole += ch; }
+      else if (ch === '"') cudz = true;
+      else if (ch === sep) { w.push(pole); pole = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && tekst[i + 1] === '\n') i++; w.push(pole); wiersze.push(w); w = []; pole = ''; }
+      else pole += ch;
+    }
+    if (pole || w.length) { w.push(pole); wiersze.push(w); }
+    return wiersze.filter(function (r) { return r.some(function (x) { return String(x).trim(); }); });
+  }
+  function dekodujCsv(buf) {
+    var t = new TextDecoder('utf-8').decode(buf);
+    if (t.indexOf('�') >= 0) { try { t = new TextDecoder('windows-1250').decode(buf); } catch (e) { } }
+    return t.replace(/^﻿/, '');
+  }
+
+  // --- wspólne: daty i kwoty ---
+  function dataISO(v) {
+    if (typeof v === 'number' && v > 20000 && v < 80000) {
+      var d = new Date(Math.round((v - 25569) * 86400000));
+      return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+    }
+    var s = naprawTekst(v), m = /(\d{4})[-./](\d{1,2})[-./](\d{1,2})/.exec(s);
+    if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+    m = /(\d{1,2})[-./](\d{1,2})[-./](\d{4})/.exec(s);
+    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    return '';
+  }
+  function liczba(v) {
+    if (typeof v === 'number') return v;
+    var s = naprawTekst(v).replace(/\s| |PLN|zł/gi, '');
+    if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+    var n = parseFloat(s.replace(/[^0-9.\-+]/g, ''));
+    return isFinite(n) ? n : NaN;
+  }
+
+  // --- rozpoznanie układu kolumn i ujednolicenie ---
+  function znajdzKolumne(nag, wzorce) {
+    for (var w = 0; w < wzorce.length; w++) for (var i = 0; i < nag.length; i++) if (wzorce[w].test(nag[i])) return i;
+    return -1;
+  }
+  function ujednolic(wiersze) {
+    var hi = -1, nag = null;
+    for (var i = 0; i < Math.min(wiersze.length, 30); i++) {
+      var h = wiersze[i].map(ascii);
+      if (h.some(function (x) { return /kwota|amount|obciazenia|uznania/.test(x); }) && h.some(function (x) { return /data|date/.test(x); })) { hi = i; nag = h; break; }
+    }
+    if (hi < 0) throw new Error('Nie rozpoznaję układu pliku. Wyślij go Claude\'owi, dopiszę obsługę tego banku.');
+    var revolut = nag.some(function (x) { return /^(state|stan)$/.test(x); }) && nag.some(function (x) { return /^(produkt|product)$/.test(x); });
+    var c = {
+      data: revolut ? znajdzKolumne(nag, [/^data rozpocz/, /^started date/]) : znajdzKolumne(nag, [/data transakcji|data operacji|transaction date/, /^data$|^date$/, /data/]),
+      kwota: znajdzKolumne(nag, [/^kwota$|^amount$/, /kwota transakcji|kwota operacji/, /kwota|amount/]),
+      obc: znajdzKolumne(nag, [/obciazenia/]), uzn: znajdzKolumne(nag, [/uznania/]),
+      waluta: znajdzKolumne(nag, [/^waluta$|^currency$/, /waluta/]),
+      oplata: znajdzKolumne(nag, [/^oplata$|^fee$/]),
+      stan: znajdzKolumne(nag, [/^state$|^stan$/]),
+      rodzaj: znajdzKolumne(nag, [/^rodzaj$|^type$/, /typ transakcji|rodzaj operacji|typ operacji/]),
+      opis: znajdzKolumne(nag, [/^opis$|^description$/, /tytul|opis|szczegoly/]),
+      kontrahent: znajdzKolumne(nag, [/kontrahent|nadawca|odbiorca|dane kontrahenta|nazwa/])
+    };
+    var bank = revolut ? 'Revolut' : 'inny';
+    var wynik = [];
+    wiersze.slice(hi + 1).forEach(function (r) {
+      var stan = c.stan >= 0 ? ascii(r[c.stan]) : '';
+      if (/^cofni|^revert|^odrzuc|^declin|^failed/.test(stan)) return;
+      var kw = c.kwota >= 0 ? liczba(r[c.kwota]) : (liczba(r[c.uzn]) || 0) - Math.abs(liczba(r[c.obc]) || 0);
+      if (c.oplata >= 0 && liczba(r[c.oplata])) kw -= Math.abs(liczba(r[c.oplata]));
+      var data = dataISO(r[c.data]);
+      if (!data || !isFinite(kw) || !kw) return;
+      var opis = [c.kontrahent >= 0 ? naprawTekst(r[c.kontrahent]) : '', c.opis >= 0 ? naprawTekst(r[c.opis]) : '']
+        .filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(' · ');
+      wynik.push({
+        data: data, kwota: Math.round(kw * 100) / 100,
+        waluta: c.waluta >= 0 ? (naprawTekst(r[c.waluta]).toUpperCase() || 'PLN') : 'PLN',
+        opis: opis.slice(0, 200), rodzaj: c.rodzaj >= 0 ? naprawTekst(r[c.rodzaj]) : '',
+        oczekuje: /^oczek|^pending/.test(stan)
+      });
+    });
+    if (!wynik.length) throw new Error('W pliku nie znalazłem transakcji.');
+    return { bank: bank, transakcje: wynik };
+  }
+
+  /** Główna funkcja: plik → { bank, transakcje } albo { pdf: base64 }. */
+  function czytajWyciag(plik) {
+    var nazwa = plik.name.toLowerCase();
+    return plik.arrayBuffer().then(function (buf) {
+      if (/\.pdf$/.test(nazwa) || plik.type === 'application/pdf') {
+        var b = new Uint8Array(buf), s = '';
+        for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+        return { pdf: btoa(s) };
+      }
+      if (/\.xlsx$/.test(nazwa)) return rozpakuj(buf).then(xlsxWiersze).then(ujednolic);
+      return ujednolic(csvWiersze(dekodujCsv(buf)));
+    });
+  }
+
+  /* ---------------- import wyciągu: przegląd i zapis ---------------- */
+  var IMP = null;
+  var GRUPY = [
+    { s: 'nowy', t: 'Do dodania', d: 'Nowe wpisy. Sprawdź kategorie.', open: true },
+    { s: 'historia', t: 'Okres z dawnego arkusza', d: 'Te dni są już w starym arkuszu (często jako sumy), więc domyślnie nie dodaję.' },
+    { s: 'duplikat', t: 'Już są w budżecie', d: 'Pasują do wpisów dodanych ręcznie lub z paragonu.' },
+    { s: 'wlasny', t: 'Przelewy między Waszymi kontami', d: 'Nie są liczone ani jako wydatek, ani jako wpływ.', open: true },
+    { s: 'zaimportowany', t: 'Zaimportowane wcześniej', d: 'Ten sam wiersz był już w poprzednim imporcie.' }
+  ];
+
+  $('btn-wyciag').addEventListener('click', function () { $('f-wyciag').click(); });
+  $('f-wyciag').addEventListener('change', function (e) {
+    var plik = e.target.files[0]; e.target.value = ''; if (!plik) return;
+    overlay(true, 'Czytam wyciąg…');
+    czytajWyciag(plik).then(function (r) {
+      if (r.pdf) {
+        if (D && !D.maKlucz) { overlay(false); toast('PDF czyta Gemini: najpierw dodaj klucz'); return; }
+        overlay(true, 'Gemini czyta PDF… (do minuty)');
+        run(function (x) { overlay(false); startImportu(x.bank || plik.name, x.transakcje, x, plik.name); }).analyzeStatementPdf(r.pdf);
+      } else {
+        overlay(false); startImportu(r.bank === 'inny' ? plik.name : r.bank, r.transakcje, null, plik.name);
+      }
+    }).catch(function (err) { overlay(false); toast(err.message || 'Nie udało się odczytać pliku'); });
+  });
+  $('imp-wroc').addEventListener('click', function () { IMP = null; idzDo('glowna'); });
+
+  function startImportu(bank, transakcje, pdf, nazwaPliku) {
+    if (!transakcje || !transakcje.length) { toast('Nie znalazłem transakcji w pliku'); return; }
+    IMP = { bank: bank, transakcje: transakcje, wynik: null };
+    var daty = transakcje.map(function (t) { return t.data; }).sort();
+    $('imp-info').textContent = bank + ' · ' + transakcje.length + ' transakcji · ' + daty[0] + ' – ' + daty[daty.length - 1] +
+      (pdf ? ' · odczytane przez Gemini' : '');
+    var k = pdf && pdf.kontrola;
+    $('imp-kontrola').innerHTML = !pdf ? '' : !k ? '<p class="warn">Nie udało się sprawdzić salda. Porównaj liczbę transakcji z PDF-em.</p>' :
+      k.ok ? '<p class="ok">✓ Saldo się zgadza' + (k.rachunki > 1 ? ' (' + k.rachunki + ' rachunki razem)' : '') + ': ' + zl(k.saldoPoczatkowe) + ' + transakcje = ' + zl(k.saldoKoncowe) + '. Nic nie zostało pominięte.</p>' :
+      '<p class="warn">⚠ Saldo różni się o ' + zl(k.roznica) + '. Gemini mógł pominąć lub źle odczytać transakcję. Sprawdź listę z PDF-em.</p>';
+    // konto: po nazwie banku, najpierw konta zalogowanej osoby
+    var b = (bank + ' ' + nazwaPliku).toLowerCase();
+    var konta = D.konta.filter(function (x) { return !/^(pko|ing)/i.test(x.nazwa); }).sort(function (x, y) { return (y.osoba === D.osoba) - (x.osoba === D.osoba); });
+    var wybor = konta.find(function (x) { return b.indexOf(x.nazwa.toLowerCase().split(' ')[0]) >= 0; });
+    $('imp-konto').innerHTML = '<option value="">— wybierz —</option>' + D.konta.map(function (x, i) {
+      return /^(pko|ing)/i.test(x.nazwa) ? '' : '<option value="' + i + '"' + (x === wybor ? ' selected' : '') + '>' + esc(x.nazwa + ' – ' + x.osoba) + '</option>';
+    }).join('');
+    ['glowna', 'statystyki', 'historia', 'inwestycje', 'ustawienia'].forEach(function (x) { $('v-' + x).classList.remove('on'); });
+    $('v-import').classList.add('on'); window.scrollTo(0, 0);
+    porownaj();
+  }
+  $('imp-konto').addEventListener('change', porownaj);
+
+  function kontoImportu() { var v = $('imp-konto').value; return v === '' ? null : D.konta[Number(v)]; }
+
+  function porownaj() {
+    var k = kontoImportu();
+    if (!k) { $('imp-grupy').innerHTML = '<div class="card"><p class="sub" style="margin:0">Wybierz konto, żeby porównać wyciąg z budżetem.</p></div>'; liczImport(); return; }
+    $('imp-grupy').innerHTML = '<div class="loading">Porównuję z budżetem…</div>';
+    run(function (r) {
+      IMP.wynik = r.wiersze; IMP.kategorie = r.kategorie; IMP.brakujace = r.brakujace || [];
+      IMP.wynik.forEach(function (w) { w.wybrany = w.status === 'nowy'; w.zamien = !!w.zamiana; });
+      rysujImport();
+      zgadnijWTle();
+    }).prepareImport({ konto: k.nazwa, osoba: k.osoba, transakcje: IMP.transakcje });
+  }
+
+  /* Podpowiedź kategorii od Gemini dla sklepów bez historii: w tle, po pokazaniu listy. Błąd lub zwłoka nic nie blokują. */
+  var zgadnijNr = 0;
+  function zgadnijWTle() {
+    if (!D.maKlucz) return;
+    var cel = IMP.wynik.filter(function (w) { return w.zgadnij && (w.status === 'nowy' || w.status === 'historia'); });
+    if (!cel.length) return;
+    var nr = ++zgadnijNr, info = $('imp-gem');
+    if (info) info.textContent = 'Gemini podpowiada kategorie dla ' + cel.length + ' nowych sklepów…';
+    run(function (mapa) {
+      if (nr !== zgadnijNr) return;
+      var ile = 0;
+      cel.forEach(function (w) {
+        var k = mapa[String(w.opis).slice(0, 60)];
+        // nie nadpisuj, jeśli już coś zmieniłeś ręcznie
+        if (k && w.kategoria === 'Inne' && w.typ === 'Wydatek') { w.kategoria = k; w.powod = (w.powod ? w.powod + ' · ' : '') + 'kategoria od Gemini'; ile++; }
+      });
+      if (info) info.textContent = ile ? 'Gemini podpowiedział kategorie dla ' + ile + ' wierszy.' : '';
+      if (ile) rysujImport();
+    }, function () { if (nr === zgadnijNr && info) info.textContent = 'Gemini nie podpowiedział kategorii (zostało „Inne”). Wybierz je ręcznie.'; })
+      .zgadnijKategorie(cel.map(function (w) { return w.opis; }));
+  }
+
+  function opcjeKat(w) {
+    var lista = (IMP.kategorie[w.typ] || []);
+    return '<option value="">kategoria…</option>' + lista.map(function (k) { return '<option' + (k === w.kategoria ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+  }
+
+  function wierszImportu(w) {
+    var kw = (w.wyplyw ? '−' : '+') + zl(w.kwota);
+    var h = '<div class="iw' + (w.wybrany ? '' : ' off') + '" data-i="' + w.i + '">' +
+      '<input type="checkbox" class="ch"' + (w.wybrany ? ' checked' : '') + ' aria-label="dodaj">' +
+      '<div class="op"><b>' + esc(w.opis || '(bez opisu)') + '</b>' + (w.oczekuje ? '<span class="tag">oczekuje</span>' : '') +
+      '<div class="meta">' + w.data + (w.rodzaj ? ' · ' + esc(w.rodzaj) : '') + (w.kwotaOryg ? ' · ' + w.kwotaOryg + ' ' + esc(w.walutaOryg) : '') + (w.powod ? ' · ' + esc(w.powod) : '') + '</div>';
+    if (w.flaga) h += '<div class="flaga">⚠ ' + esc(w.flaga) + '</div>';
+    if (w.dopasowanie) {
+      var d = w.dopasowanie;
+      h += '<div class="dop">= ' + d.data + ' · ' + esc(d.opis) + ' · ' + zl(d.kwota) + (d.kategoria ? ' · ' + esc(d.kategoria) : '') + '</div>';
+      if (w.zamiana) h += '<label class="zam"><input type="checkbox" class="zm"' + (w.zamien ? ' checked' : '') + '> popraw na kwotę z banku: ' + zl(w.kwota) + '</label>';
+    }
+    if (w.wybrany) {
+      h += '<div class="isel"><select class="ty">' + ['Wydatek', 'Wpływ', 'Inwestycje'].map(function (t) { return '<option' + (t === w.typ ? ' selected' : '') + '>' + t + '</option>'; }).join('') +
+        '</select><select class="ka' + (w.kategoria ? '' : ' brak') + '">' + opcjeKat(w) + '</select></div>';
+    }
+    return h + '</div><div class="amt' + (w.wyplyw ? '' : ' plus') + '">' + kw + '</div></div>';
+  }
+
+  function rysujImport() {
+    var otwarte = {};
+    Array.prototype.forEach.call(document.querySelectorAll('details.grp'), function (x) { otwarte[x.dataset.s] = x.open; });
+    var ileFlag = IMP.wynik.filter(function (w) { return w.flaga && w.status === 'nowy'; }).length, br = IMP.brakujace || [];
+    $('imp-brak').classList.toggle('hidden', !br.length && !ileFlag);
+    $('imp-brak').innerHTML = (ileFlag ? '<p style="margin:0 0 ' + (br.length ? '10' : '0') + 'px"><b style="color:var(--amber)">⚠ ' + ileFlag + (ileFlag === 1 ? ' pozycja do sprawdzenia' : ' pozycji do sprawdzenia') + '</b><br><span style="color:var(--muted)">Oznaczone na pomarańczowo na liście poniżej (nietypowa kwota, nowe miejsce lub powtórzona płatność).</span></p>' : '') +
+      (br.length ? '<p style="margin:0 0 6px"><b>Brakujące stałe opłaty</b><br><span style="color:var(--muted)">Nie widzę ich ani w wyciągu, ani w budżecie. Może trzeba je jeszcze dodać:</span></p>' +
+        br.map(function (b) { return '<p style="margin:3px 0">• ' + esc(b.nazwa) + ': ' + zl(b.kwota, true) + ' <span style="color:var(--muted)">(' + nazwaMies(b.miesiac) + ', termin ' + b.termin + ')</span></p>'; }).join('') : '');
+    $('imp-grupy').innerHTML = GRUPY.map(function (g) {
+      var lista = IMP.wynik.filter(function (w) { return w.status === g.s; });
+      if (!lista.length) return '';
+      var suma = lista.reduce(function (s, w) { return s + (w.wyplyw ? -w.kwota : w.kwota); }, 0);
+      var open = g.s in otwarte ? otwarte[g.s] : g.open;
+      return '<details class="grp" data-s="' + g.s + '"' + (open ? ' open' : '') + '><summary><span><b>' + g.t + ' (' + lista.length + ')</b><small>' + g.d + '</small></span><em>' +
+        (suma < 0 ? '−' : '+') + zl(Math.abs(suma), true) + '</em></summary>' +
+        (g.s === 'zaimportowany' ? '' : lista.map(wierszImportu).join('')) + '</details>';
+    }).join('');
+    liczImport();
+  }
+
+  $('imp-grupy').addEventListener('change', function (e) {
+    var el = e.target, box = el.closest('.iw'); if (!box) return;
+    var w = IMP.wynik[Number(box.dataset.i)];
+    if (el.classList.contains('ch')) {
+      w.wybrany = el.checked;
+      if (w.wybrany && (w.typ === 'Przelew własny')) { w.typ = w.wyplyw ? 'Wydatek' : 'Wpływ'; w.kategoria = w.wyplyw ? 'Inne' : 'Inne wpływy'; }
+      if (w.wybrany && !w.kategoria) w.kategoria = w.typ === 'Wydatek' ? 'Inne' : w.typ === 'Wpływ' ? 'Inne wpływy' : '';
+      box.outerHTML = wierszImportu(w);
+    } else if (el.classList.contains('ty')) {
+      w.typ = el.value; if ((IMP.kategorie[w.typ] || []).indexOf(w.kategoria) < 0) w.kategoria = '';
+      box.outerHTML = wierszImportu(w);
+    } else if (el.classList.contains('ka')) {
+      w.kategoria = el.value; el.classList.toggle('brak', !w.kategoria);
+    } else if (el.classList.contains('zm')) {
+      w.zamien = el.checked;
+    }
+    liczImport();
+  });
+
+  function liczImport() {
+    var wyb = IMP && IMP.wynik ? IMP.wynik.filter(function (w) { return w.wybrany; }) : [];
+    var zam = IMP && IMP.wynik ? IMP.wynik.filter(function (w) { return w.zamiana && w.zamien; }) : [];
+    var brak = wyb.filter(function (w) { return !w.kategoria; }).length;
+    var n = wyb.length;
+    $('imp-zapisz').disabled = !kontoImportu() || brak > 0 || (n + zam.length) === 0;
+    $('imp-zapisz').textContent = n || zam.length ? 'Zapisz ' + n + ' ' + (n === 1 ? 'wpis' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'wpisy' : 'wpisów') +
+      (zam.length ? ' i popraw ' + zam.length + ' kwot' + (zam.length === 1 ? 'ę' : 'y') : '') : 'Nic do zapisania';
+    $('imp-msg').textContent = brak ? 'Wybierz kategorię w ' + brak + (brak === 1 ? ' wierszu' : ' wierszach') : '';
+  }
+
+  $('imp-zapisz').addEventListener('click', function () {
+    var k = kontoImportu(); if (!k) return;
+    var wiersze = IMP.wynik.filter(function (w) { return w.wybrany; }).map(function (w) {
+      return { data: w.data, typ: w.typ, kwota: w.kwota, kategoria: w.kategoria, opis: w.opis, klucz: w.klucz,
+        oczekuje: w.oczekuje, kwotaOryg: w.kwotaOryg, walutaOryg: w.walutaOryg };
+    });
+    var zamiany = IMP.wynik.filter(function (w) { return w.zamiana && w.zamien; }).map(function (w) { return { id: w.dopasowanie.id, kwota: w.kwota }; });
+    overlay(true, 'Zapisuję…');
+    run(function (r) {
+      overlay(false); D.ostatnie = r.ostatnie; D.miesiac = r.miesiac; S = null; IMP = null;
+      rysujDane(); idzDo('glowna');
+      toast('Dodano ' + r.dodane + (r.zamienione ? ', poprawiono ' + r.zamienione : ''));
+    }).saveImport({ konto: k.nazwa, osoba: k.osoba, bank: k.nazwa, wiersze: wiersze, zamiany: zamiany });
+  });
+
+  /* ================= USTAWIENIA ================= */
+  function rysujUstawienia() {
+    var lim = {}; (D.limity || []).forEach(function (l) { lim[l.kategoria] = l.limit; });
+    $('u-limity').innerHTML = D.kategorie.filter(function (k) { return k.typ === 'Wydatek'; }).map(function (k) {
+      return '<div class="ust-wiersz"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + k.kolor + ';margin-right:8px"></i>' + esc(k.nazwa) +
+        '</span><input class="lim-in" data-k="' + esc(k.nazwa) + '" inputmode="decimal" placeholder="bez limitu" value="' + (lim[k.nazwa] ? String(lim[k.nazwa]).replace('.', ',') : '') + '"></div>';
+    }).join('');
+    $('u-etykiety').innerHTML = (D.etykiety || []).map(wierszEtykiety).join('') || '<p class="sub" style="margin:0">Brak etykiet. Dodaj np. „Wakacje 2026”.</p>';
+  }
+  function wierszEtykiety(e) {
+    return '<div class="et-wiersz"><input class="et-n" placeholder="nazwa" value="' + esc(e.nazwa || '') + '"><input class="et-od" type="date" value="' + (e.od || '') + '" title="od"><input class="et-do" type="date" value="' + (e['do'] || '') + '" title="do"><button class="del et-x" title="Usuń">×</button></div>';
+  }
+  $('u-et-dodaj').addEventListener('click', function () {
+    if ($('u-etykiety').querySelector('p.sub')) $('u-etykiety').innerHTML = '';
+    $('u-etykiety').insertAdjacentHTML('beforeend', wierszEtykiety({})); var n = $('u-etykiety').querySelectorAll('.et-n'); n[n.length - 1].focus();
+  });
+  $('u-etykiety').addEventListener('click', function (e) { var b = e.target.closest('.et-x'); if (b) b.parentNode.remove(); });
+  $('u-limity-zapisz').addEventListener('click', function () {
+    var lista = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.lim-in'), function (i) {
+      var v = parseFloat(i.value.replace(/\s/g, '').replace(',', '.')); if (v > 0) lista.push({ kategoria: i.dataset.k, limit: v });
+    });
+    var btn = this; btn.disabled = true;
+    run(function (l) { btn.disabled = false; D.limity = l; rysujLimity(); toast('Zapisano limity'); }, function (e) { btn.disabled = false; blad(e); }).saveLimits(lista);
+  });
+  $('u-et-zapisz').addEventListener('click', function () {
+    var lista = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#u-etykiety .et-wiersz'), function (w) {
+      lista.push({ nazwa: w.querySelector('.et-n').value, od: w.querySelector('.et-od').value, 'do': w.querySelector('.et-do').value });
+    });
+    for (var i = 0; i < lista.length; i++) if (lista[i].nazwa.trim() && ((lista[i].od && !lista[i]['do']) || (!lista[i].od && lista[i]['do']) || (lista[i].od > lista[i]['do']))) { toast('Popraw daty etykiety „' + lista[i].nazwa + '”'); return; }
+    var btn = this; btn.disabled = true;
+    run(function (l) { btn.disabled = false; D.etykiety = l; rysujEtykietyForm(); rysujFiltry(); etykietaAuto(); rysujUstawienia(); toast('Zapisano etykiety'); }, function (e) { btn.disabled = false; blad(e); }).saveLabels(lista);
+  });
+  $('u-kopia').addEventListener('click', function () {
+    var btn = this; btn.disabled = true; btn.textContent = 'Kopiuję…';
+    run(function (n) { btn.disabled = false; btn.textContent = 'Zrób kopię teraz'; toast('Gotowe: ' + n); }, function (e) { btn.disabled = false; btn.textContent = 'Zrób kopię teraz'; blad(e); }).kopiaZapasowa();
+  });
+
+  /* ---------------- statystyki: etykiety ---------------- */
+  function rysujEtykiety() {
+    run(function (lista) {
+      $('s-etyk-karta').style.display = lista.length ? '' : 'none';
+      $('s-etyk').innerHTML = lista.map(function (x) {
+        return '<div class="etyk-wiersz"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(x.nazwa) + '</b><b>' + zl(x.suma, true) + '</b></div>' +
+          '<div class="meta">' + x.od + (x.od !== x['do'] ? ' – ' + x['do'] : '') + ' · ' + x.ile + (x.ile === 1 ? ' wpis' : ' wpisów') + '</div>' +
+          '<div class="legend" style="margin-top:6px">' + x.kategorie.slice(0, 5).map(function (k) { return '<span><i style="background:' + kolor(k.nazwa) + '"></i>' + esc(k.nazwa) + ' ' + zl(k.suma, true) + '</span>'; }).join('') + '</div></div>';
+      }).join('');
+    }, function () {}).getLabelList();
+  }
+
+  /* ================= INWESTYCJE ================= */
+  var I = null, iOsoba = 'Razem', iRodzaj = null;
+  var KOL_OSOB = { Maciek: '#338ced', Natalia: '#e24d8b' };
+  var DLUGOTERMINOWE = ['PPK/PPE', 'IKE', 'IKZE'];
+
+  function wczytajInwestycje() {
+    $('i-hero').innerHTML = '<div class="loading">Wczytuję inwestycje…</div>';
+    run(function (d) { I = d; initInwestycje(); }).getInvestments();
+  }
+  function initInwestycje() {
+    $('i-osoby').innerHTML = ['Razem'].concat(I.osoby).map(function (o) { return '<button data-o="' + esc(o) + '"' + (o === iOsoba ? ' class="on"' : '') + '>' + esc(o) + '</button>'; }).join('');
+    $('i-osoba').innerHTML = I.osoby.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('');
+    $('i-osoba').value = iOsoba !== 'Razem' ? iOsoba : (D && D.osoba) || I.osoby[0];
+    if (!$('i-data').value) $('i-data').value = I.dzis;
+    $('i-data').max = I.dzis;
+    if (!iRodzaj) iRodzaj = (I.rodzaje[0] || {}).nazwa;
+    rysujRodzajeInw(); podpowiedzInw(); rysujInwestycje();
+  }
+  $('i-osoby').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    iOsoba = b.dataset.o; if (iOsoba !== 'Razem') $('i-osoba').value = iOsoba;
+    Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+    podpowiedzInw(); rysujInwestycje();
+  });
+
+  function kolorInw(n) { var r = I.rodzaje.find(function (x) { return x.nazwa === n; }); return r ? r.kolor : '#7d8590'; }
+  function stanyFiltr() { return I.stany.filter(function (s) { return iOsoba === 'Razem' || s.osoba === iOsoba; }); }
+  function kluczInw(s) { return s.osoba + '|' + s.rodzaj; }
+  /** Wartość wszystkich pozycji na dany dzień (ostatni stan nie późniejszy niż ten dzień). */
+  function wartoscNa(dzien, stany) {
+    var ost = {};
+    stany.forEach(function (s) { if (s.data <= dzien) ost[kluczInw(s)] = s; });
+    var w = { razem: 0, rodzaje: {}, osoby: {}, pozycje: ost };
+    Object.keys(ost).forEach(function (k) {
+      var s = ost[k]; w.razem += s.stan; w.rodzaje[s.rodzaj] = (w.rodzaje[s.rodzaj] || 0) + s.stan; w.osoby[s.osoba] = (w.osoby[s.osoba] || 0) + s.stan;
+    });
+    return w;
+  }
+  function latInw(stany) {
+    if (!stany.length) return [];
+    var a = Number(stany[0].data.slice(0, 4)), b = Number(I.dzis.slice(0, 4)), l = [];
+    for (var y = a; y <= b; y++) l.push(String(y));
+    return l;
+  }
+  function koniecRoku(y) { return y === I.dzis.slice(0, 4) ? I.dzis : y + '-12-31'; }
+  /** Rozbicie zmiany w roku: nowe pozycje, zmiana istniejących, wpłaty i wynik. */
+  function rokInw(y, stany) {
+    var teraz = wartoscNa(koniecRoku(y), stany), przed = wartoscNa((Number(y) - 1) + '-12-31', stany);
+    var r = { rok: y, wartosc: teraz.razem, poprz: przed.razem, nowe: 0, zmianaIst: 0, wplaty: 0, wplatyZnane: true, istnieje: false };
+    Object.keys(teraz.pozycje).forEach(function (k) {
+      if (przed.pozycje[k]) { r.istnieje = true; r.zmianaIst += teraz.pozycje[k].stan - przed.pozycje[k].stan; }
+      else r.nowe += teraz.pozycje[k].stan;
+    });
+    stany.forEach(function (s) {
+      if (s.data.slice(0, 4) !== y || s.data > koniecRoku(y) || !przed.pozycje[kluczInw(s)]) return;
+      if (s.wplaty === null) r.wplatyZnane = false; else r.wplaty += s.wplaty;
+    });
+    r.wynik = r.istnieje && r.wplatyZnane ? r.zmianaIst - r.wplaty : null;
+    return r;
+  }
+  function pct(a, b) { return b > 0 ? (a / b * 100).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + '%' : '–'; }
+  function zZnakiem(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + zl(Math.abs(v), true); }
+  function dniOd(d) { return Math.round((Date.parse(I.dzis) - Date.parse(d)) / 86400000); }
+
+  function rysujInwestycje() {
+    var st = stanyFiltr(), lata = latInw(st), rok = I.dzis.slice(0, 4);
+    if (!st.length) {
+      $('i-hero').innerHTML = '<h2>Inwestycje</h2><p class="sub" style="margin:0">Brak stanów' + (iOsoba !== 'Razem' ? ' dla: ' + esc(iOsoba) : '') + '. Wpisz pierwszy stan w formularzu poniżej.</p>';
+      ['i-pozycje', 'i-slupki', 'i-rr', 'i-donut', 'i-ludzie', 'i-budzet', 'i-hist'].forEach(function (x) { $(x).innerHTML = ''; });
+      return;
+    }
+    var r = rokInw(rok, st), teraz = wartoscNa(I.dzis, st);
+    var h = '<h2>Wartość inwestycji' + (iOsoba !== 'Razem' ? ': ' + esc(iOsoba) : '') + '</h2>' +
+      '<div style="font-size:30px;font-weight:700;margin:6px 0 2px">' + zl(teraz.razem, true) + '</div>';
+    if (lata.length > 1 && r.poprz > 0) {
+      h += '<div class="' + (r.wartosc >= r.poprz ? 'down' : 'up') + '" style="font-size:14px">' + zZnakiem(r.wartosc - r.poprz) + ' (' + pct(r.wartosc - r.poprz, r.poprz).replace(/^(\d)/, (r.wartosc >= r.poprz ? '+' : '') + '$1') +
+        ') od końca ' + (Number(rok) - 1) + '</div>';
+      var cz = [];
+      if (r.nowe) cz.push('nowe pozycje ' + zl(r.nowe, true));
+      if (r.istnieje) cz.push('zmiana dotychczasowych ' + zZnakiem(r.zmianaIst));
+      if (r.wynik !== null && r.wplaty) cz.push('w tym wpłaty ' + zl(r.wplaty, true) + ', wynik ' + zZnakiem(r.wynik));
+      if (cz.length) h += '<p class="sub" style="margin:6px 0 0">' + cz.join(' · ') + '</p>';
+    }
+    var stare = Object.keys(teraz.pozycje).filter(function (k) { return teraz.pozycje[k].stan > 0 && dniOd(teraz.pozycje[k].data) > 90; }).length;
+    if (stare) h += '<p class="sub" style="margin:8px 0 0;color:var(--warn,#d28e05)">⚠ ' + stare + (stare === 1 ? ' pozycja ma' : ' pozycje mają') + ' stan starszy niż 3 miesiące.</p>';
+    $('i-hero').innerHTML = h;
+    rysujPozycje(st, teraz); rysujSlupkiInw(st, lata); rysujRR(st, lata); rysujStrukture(teraz); rysujBudzetInw(st, teraz, lata); rysujHistInw(st);
+  }
+
+  function rysujPozycje(st, teraz) {
+    var klucze = Object.keys(teraz.pozycje).sort(function (a, b) { return teraz.pozycje[b].stan - teraz.pozycje[a].stan; });
+    $('i-pozycje').innerHTML = klucze.map(function (k) {
+      var s = teraz.pozycje[k], wcz = st.filter(function (x) { return kluczInw(x) === k && x.data < s.data; }).pop();
+      var zm = wcz ? s.stan - wcz.stan : null, dni = dniOd(s.data);
+      return '<li class="poz" data-k="' + esc(k) + '" style="grid-template-columns:12px 1fr auto"><i style="width:10px;height:10px;border-radius:3px;background:' + kolorInw(s.rodzaj) + '"></i>' +
+        '<div><div>' + esc(s.rodzaj) + (iOsoba === 'Razem' ? ' <span class="meta" style="display:inline">· ' + esc(s.osoba) + '</span>' : '') + '</div>' +
+        '<div class="meta">stan z ' + s.data + (dni > 90 ? ' <span class="tag" style="background:#3a2c12;color:#d28e05">do aktualizacji</span>' : '') +
+        (zm !== null ? ' · od ' + wcz.data + ': <span class="' + (zm >= 0 ? 'down' : 'up') + '">' + zZnakiem(zm) + '</span>' : '') + '</div></div>' +
+        '<div class="amt">' + zl(s.stan, true) + '</div></li>';
+    }).join('');
+  }
+  $('i-pozycje').addEventListener('click', function (e) {
+    var li = e.target.closest('li.poz'); if (!li) return;
+    var p = li.dataset.k.split('|'); $('i-osoba').value = p[0]; iRodzaj = p[1];
+    rysujRodzajeInw(); $('i-stan').value = ''; $('i-wplaty').value = ''; podpowiedzInw();
+    $('i-form').scrollIntoView({ behavior: 'smooth' }); setTimeout(function () { $('i-stan').focus(); }, 400);
+  });
+
+  function tekstNaKolorze(hex) {
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex)); if (!m) return '#fff';
+    var l = (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255;
+    return l > 0.6 ? '#0d1117' : '#fff';
+  }
+  function rysujSlupkiInw(st, lata) {
+    var dane = lata.map(function (y) { return { y: y, w: wartoscNa(koniecRoku(y), st) }; });
+    var rodz = I.rodzaje.map(function (r) { return r.nazwa; }).filter(function (n) { return dane.some(function (d) { return d.w.rodzaje[n]; }); });
+    I.rodzaje.length; st.forEach(function (s) { if (rodz.indexOf(s.rodzaj) < 0 && dane.some(function (d) { return d.w.rodzaje[s.rodzaj]; })) rodz.push(s.rodzaj); });
+    var W = 340, H = 210, L = 38, B = 22, T = 8, n = Math.max(dane.length, 3), pw = (W - L - 4) / n;
+    var sc = skala(Math.max.apply(null, dane.map(function (d) { return d.w.razem; }).concat([1])));
+    var y = function (v) { return T + (H - T - B) * (1 - v / sc.max); };
+    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">';
+    sc.kroki.forEach(function (v) { s += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--grid)"/><text x="' + (L - 4) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + kzl(v) + '</text>'; });
+    dane.forEach(function (d, i) {
+      var x = L + 2 + i * pw, bw = Math.min(46, pw * 0.6), dx = x + (pw - bw) / 2, acc = 0, biez = d.y === I.dzis.slice(0, 4);
+      s += '<text x="' + (x + pw / 2) + '" y="' + (H - 7) + '" text-anchor="middle">' + d.y + (biez ? ' (dziś)' : '') + '</text>';
+      var seg = rodz.filter(function (k) { return d.w.rodzaje[k]; });
+      seg.forEach(function (k, j) {
+        var v = d.w.rodzaje[k], y1 = y(acc + v), y0 = y(acc), h = Math.max(0, y0 - y1 - (j ? 2 : 0)); acc += v;
+        var top = j === seg.length - 1, r = top ? Math.min(4, h) : 0;
+        s += top ? '<path d="M' + dx + ',' + (y1 + h) + 'V' + (y1 + r) + 'Q' + dx + ',' + y1 + ' ' + (dx + r) + ',' + y1 + 'H' + (dx + bw - r) + 'Q' + (dx + bw) + ',' + y1 + ' ' + (dx + bw) + ',' + (y1 + r) + 'V' + (y1 + h) + 'Z" fill="' + kolorInw(k) + '"/>'
+          : '<rect x="' + dx + '" y="' + y1 + '" width="' + bw + '" height="' + h + '" fill="' + kolorInw(k) + '"/>';
+        // wartość składowej w środku segmentu (tylko gdy się mieści; reszta w dymku po kliknięciu)
+        var tx = kzl(v);
+        if (h >= 13 && tx.length * 4.4 <= bw) s += '<text x="' + (x + pw / 2) + '" y="' + (y1 + h / 2 + 3) + '" text-anchor="middle" style="font-size:9px;font-weight:600;fill:' + tekstNaKolorze(kolorInw(k)) + ';pointer-events:none">' + tx + '</text>';
+      });
+      if (d.w.razem) s += '<text x="' + (x + pw / 2) + '" y="' + (y(d.w.razem) - 5) + '" text-anchor="middle" style="fill:var(--ink);font-weight:600">' + kzl(d.w.razem) + '</text>';
+      s += '<rect class="hit" data-i="' + i + '" x="' + x + '" y="' + T + '" width="' + pw + '" height="' + (H - T - B + 16) + '" fill="transparent"/>';
+    });
+    s += '</svg><div class="legend">' + rodz.map(function (k) { return '<span><i style="background:' + kolorInw(k) + '"></i>' + esc(k) + '</span>'; }).join('') + '</div>';
+    $('i-slupki').innerHTML = s;
+    Array.prototype.forEach.call($('i-slupki').querySelectorAll('.hit'), function (el) {
+      el.addEventListener('click', function (e) {
+        var d = dane[Number(el.dataset.i)];
+        pokazTip(e, '<b>' + d.y + ': ' + zl(d.w.razem, true) + '</b>' + rodz.filter(function (k) { return d.w.rodzaje[k]; }).map(function (k) {
+          return '<div><span>' + esc(k) + '</span><span>' + zl(d.w.rodzaje[k], true) + ' · ' + pct(d.w.rodzaje[k], d.w.razem) + '</span></div>'; }).join(''));
+        e.stopPropagation();
+      });
+    });
+  }
+
+  function rysujRR(st, lata) {
+    var wiersze = lata.map(function (y) { return rokInw(y, st); });
+    var th = 'style="text-align:right;color:var(--muted);font-weight:400;padding:4px 0 6px 8px;font-size:12px"', td = 'style="text-align:right;padding:6px 0 6px 8px;border-top:1px solid var(--line)"';
+    $('i-rr').innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="text-align:left;color:var(--muted);font-weight:400;font-size:12px">Rok</th><th ' + th + '>Wartość</th><th ' + th + '>Zmiana r/r</th><th ' + th + '>Nowe</th><th ' + th + '>Wynik</th></tr>' +
+      wiersze.map(function (r, i) {
+        var zm = i ? r.wartosc - r.poprz : null;
+        return '<tr><td style="padding:6px 0;border-top:1px solid var(--line)">' + r.rok + (r.rok === I.dzis.slice(0, 4) ? '*' : '') + '</td><td ' + td + '>' + zl(r.wartosc, true) + '</td>' +
+          '<td ' + td + '>' + (zm === null ? '–' : '<span class="' + (zm >= 0 ? 'down' : 'up') + '">' + zZnakiem(zm) + '</span><br><small style="color:var(--muted)">' + (r.poprz ? pct(zm, r.poprz) : '') + '</small>') + '</td>' +
+          '<td ' + td + '>' + (i && r.nowe ? zl(r.nowe, true) : '–') + '</td>' +
+          '<td ' + td + '>' + (i && r.wynik !== null ? '<span class="' + (r.wynik >= 0 ? 'down' : 'up') + '">' + zZnakiem(r.wynik) + '</span>' : '–') + '</td></tr>';
+      }).join('') + '</table><p class="sub" style="margin:8px 0 0">* bieżący rok do dziś. „Nowe” to pozycje, których nie było na koniec poprzedniego roku. Wynik pojawi się, gdy przy stanach wpiszesz wpłaty.</p>';
+  }
+
+  function rysujStrukture(teraz) {
+    var lista = Object.keys(teraz.rodzaje).filter(function (k) { return teraz.rodzaje[k] > 0; }).map(function (k) { return { k: k, v: teraz.rodzaje[k] }; }).sort(function (a, b) { return b.v - a.v; });
+    var tot = teraz.razem || 1, R = 62, r = 40, cx = 70, cy = 70, a0 = -Math.PI / 2, s = '<svg class="chart" viewBox="0 0 140 140">';
+    lista.forEach(function (x) {
+      var a1 = a0 + x.v / tot * Math.PI * 2, gap = lista.length > 1 ? 0.012 : 0, A = a0 + gap, Bn = a1 - gap, big = Bn - A > Math.PI ? 1 : 0;
+      if (lista.length === 1) s += '<circle cx="70" cy="70" r="' + ((R + r) / 2) + '" fill="none" stroke="' + kolorInw(x.k) + '" stroke-width="' + (R - r) + '"/>';
+      else s += '<path d="M' + (cx + R * Math.cos(A)) + ',' + (cy + R * Math.sin(A)) + 'A' + R + ',' + R + ' 0 ' + big + ' 1 ' + (cx + R * Math.cos(Bn)) + ',' + (cy + R * Math.sin(Bn)) +
+        'L' + (cx + r * Math.cos(Bn)) + ',' + (cy + r * Math.sin(Bn)) + 'A' + r + ',' + r + ' 0 ' + big + ' 0 ' + (cx + r * Math.cos(A)) + ',' + (cy + r * Math.sin(A)) + 'Z" fill="' + kolorInw(x.k) + '"/>';
+      a0 = a1;
+    });
+    s += '<text x="70" y="67" text-anchor="middle" style="fill:var(--ink);font-size:12px;font-weight:600">' + kzl(teraz.razem) + ' zł</text><text x="70" y="82" text-anchor="middle">dziś</text></svg>';
+    $('i-donut').innerHTML = '<div class="donutwrap">' + s + '<div class="rows">' + lista.map(function (x) {
+      return '<div><i style="background:' + kolorInw(x.k) + '"></i><span>' + esc(x.k) + '</span><span>' + zl(x.v, true) + '</span><small>' + Math.round(x.v / tot * 100) + '%</small></div>';
+    }).join('') + '</div></div>';
+    var dl = lista.filter(function (x) { return DLUGOTERMINOWE.indexOf(x.k) >= 0; }).reduce(function (a, x) { return a + x.v; }, 0);
+    var html = '<p class="sub" style="margin:8px 0 0">Emerytalne i długoterminowe (PPK/PPE, IKE, IKZE): <b style="color:var(--ink)">' + pct(dl, teraz.razem) + '</b> · dostępne wcześniej: <b style="color:var(--ink)">' + pct(teraz.razem - dl, teraz.razem) + '</b></p>';
+    if (iOsoba === 'Razem') {
+      var os = Object.keys(teraz.osoby).sort();
+      html += '<label style="margin-top:14px">Kto ile ma</label><div class="people">' + os.map(function (k) { return '<span style="width:' + (teraz.osoby[k] / tot * 100) + '%;background:' + (KOL_OSOB[k] || '#7d8590') + '"></span>'; }).join('') +
+        '</div><div class="legend">' + os.map(function (k) { return '<span><i style="background:' + (KOL_OSOB[k] || '#7d8590') + '"></i>' + esc(k) + ': ' + zl(teraz.osoby[k], true) + ' (' + pct(teraz.osoby[k], teraz.razem) + ')</span>'; }).join('') + '</div>';
+    }
+    $('i-ludzie').innerHTML = html;
+  }
+
+  function rysujBudzetInw(st, teraz, lata) {
+    var h = '', dl = teraz.razem - DLUGOTERMINOWE.reduce(function (a, k) { return a + (teraz.rodzaje[k] || 0); }, 0);
+    if (I.sredniaWydatkow > 0) {
+      var m1 = teraz.razem / I.sredniaWydatkow, m2 = dl / I.sredniaWydatkow;
+      h += '<div class="stats" style="grid-template-columns:1fr 1fr;margin-bottom:10px">' +
+        '<div class="stat"><small>Wszystko starczyłoby na</small><b>' + m1.toLocaleString('pl-PL', { maximumFractionDigits: 0 }) + ' mies.</b></div>' +
+        '<div class="stat"><small>Bez emerytalnych</small><b>' + m2.toLocaleString('pl-PL', { maximumFractionDigits: 0 }) + ' mies.</b></div></div>' +
+        '<p class="sub">Przy średnich wydatkach ' + (iOsoba === 'Razem' ? 'Waszego domu' : 'całego domu') + ' ' + zl(I.sredniaWydatkow, true) + ' miesięcznie (ostatnie ' + I.miesiecySredniej + ' mies.).</p>';
+    }
+    var wpl = {};
+    I.wplatyBudzet.forEach(function (w) { if (iOsoba === 'Razem' || w.osoba === iOsoba) wpl[w.data.slice(0, 4)] = (wpl[w.data.slice(0, 4)] || 0) + w.kwota; });
+    var lataB = Object.keys(I.lata).filter(function (y) { return lata.indexOf(y) >= 0 || wpl[y]; }).sort().slice(-4);
+    if (lataB.length) {
+      h += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px"><tr><th style="text-align:left;color:var(--muted);font-weight:400;font-size:12px">Rok</th><th style="text-align:right;color:var(--muted);font-weight:400;font-size:12px">Wpłaty z budżetu</th>' +
+        (iOsoba === 'Razem' ? '<th style="text-align:right;color:var(--muted);font-weight:400;font-size:12px">% wpływów</th><th style="text-align:right;color:var(--muted);font-weight:400;font-size:12px">Wartość ÷ wydatki roku</th>' : '') + '</tr>' +
+        lataB.map(function (y) {
+          var l = I.lata[y] || { wydatki: 0, wplywy: 0 }, w = wartoscNa(koniecRoku(y), st).razem;
+          return '<tr><td style="padding:6px 0;border-top:1px solid var(--line)">' + y + '</td><td style="text-align:right;border-top:1px solid var(--line)">' + zl(wpl[y] || 0, true) + '</td>' +
+            (iOsoba === 'Razem' ? '<td style="text-align:right;border-top:1px solid var(--line)">' + pct(wpl[y] || 0, l.wplywy) + '</td><td style="text-align:right;border-top:1px solid var(--line)">' + (l.wydatki && w ? (w / l.wydatki).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + '×' : '–') + '</td>' : '') + '</tr>';
+        }).join('') + '</table><p class="sub" style="margin:8px 0 0">Wpłaty z budżetu to wpisy typu „Inwestycje” (np. IKE). Nie obejmują PPK potrącanego z pensji.</p>';
+    }
+    $('i-budzet').innerHTML = h || '<p class="sub" style="margin:0">Za mało danych.</p>';
+  }
+
+  function rysujHistInw(st) {
+    $('i-hist').innerHTML = st.slice().reverse().map(function (s) {
+      return '<li><div><div>' + esc(s.rodzaj) + ' · ' + esc(s.osoba) + '</div><div class="meta">' + s.data + (s.wplaty !== null ? ' · wpłaty ' + zl(s.wplaty, true) : '') + (s.uwagi ? ' · ' + esc(s.uwagi) : '') + '</div></div>' +
+        '<div class="amt">' + zl(s.stan, true) + '</div><button class="del" data-w="' + s.wiersz + '" aria-label="usuń">×</button></li>';
+    }).join('');
+  }
+  $('i-hist').addEventListener('click', function (e) {
+    var b = e.target.closest('.del'); if (!b) return;
+    var s = I.stany.find(function (x) { return x.wiersz === Number(b.dataset.w); }); if (!s) return;
+    if (!confirm('Usunąć stan ' + s.rodzaj + ' (' + s.osoba + ') z ' + s.data + ': ' + zl(s.stan) + '?')) return;
+    overlay(true, 'Usuwam…');
+    run(function (d) { overlay(false); I = d; rysujInwestycje(); podpowiedzInw(); toast('Usunięto'); })
+      .deleteInvestmentSnapshot({ wiersz: s.wiersz, data: s.data, osoba: s.osoba, rodzaj: s.rodzaj, stan: s.stan });
+  });
+
+  /* --- formularz stanu --- */
+  function rysujRodzajeInw() {
+    $('i-rodzaje').innerHTML = I.rodzaje.map(function (r) {
+      return '<button class="chip' + (r.nazwa === iRodzaj ? ' on' : '') + '" data-r="' + esc(r.nazwa) + '"><i style="background:' + r.kolor + '"></i>' + esc(r.nazwa) + '</button>';
+    }).join('');
+  }
+  $('i-rodzaje').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; iRodzaj = b.dataset.r; rysujRodzajeInw(); $('i-wplaty').value = ''; podpowiedzInw(); });
+  ['i-osoba', 'i-data'].forEach(function (id) { $(id).addEventListener('change', function () { $('i-wplaty').value = ''; podpowiedzInw(); }); });
+  function liczbaZ(id) { var v = $(id).value.replace(/\s/g, '').replace(',', '.'); if (v === '') return null; var n = parseFloat(v); return isFinite(n) ? n : NaN; }
+  var iPoprz = null;
+  function podpowiedzInw() {
+    if (!I) return;
+    var o = $('i-osoba').value, d = $('i-data').value;
+    iPoprz = I.stany.filter(function (s) { return s.osoba === o && s.rodzaj === iRodzaj && s.data <= d; }).pop() || null;
+    $('i-poprz').textContent = iPoprz ? 'Poprzedni stan: ' + zl(iPoprz.stan) + ' z ' + iPoprz.data : 'To będzie pierwszy stan tej pozycji.';
+    var budz = iPoprz ? I.wplatyBudzet.filter(function (w) { return w.osoba === o && w.rodzaj === iRodzaj && w.data > iPoprz.data && w.data <= d; })
+      .reduce(function (a, w) { return a + w.kwota; }, 0) : 0;
+    $('i-wplaty-hint').textContent = !iPoprz ? 'Przy pierwszym stanie wpłat nie trzeba wpisywać.' :
+      budz ? 'W budżecie od ' + iPoprz.data + ' jest ' + zl(budz) + ' wpłat na ' + iRodzaj + ' (wstawiłem). Dopisz wpłaty spoza budżetu, np. PPK z pensji.' :
+      'Wpisz, ile dopłaciliście od ' + iPoprz.data + '. Bez tego zobaczysz zmianę wartości, ale nie zysk.';
+    if (budz && $('i-wplaty').value === '') $('i-wplaty').value = String(budz.toFixed(2)).replace('.', ',');
+    sprawdzInw();
+  }
+  function sprawdzInw() {
+    var s = liczbaZ('i-stan'), w = liczbaZ('i-wplaty');
+    var ok = I && iRodzaj && s !== null && s >= 0 && !isNaN(s) && !isNaN(w) && $('i-data').value && $('i-data').value <= I.dzis;
+    $('i-zapisz').disabled = !ok;
+    if (ok && iPoprz) {
+      var zm = s - iPoprz.stan, txt = 'Zmiana: ' + zZnakiem(zm) + ' (' + pct(zm, iPoprz.stan) + ')';
+      if (w !== null) txt += ' · wynik bez wpłat: ' + zZnakiem(zm - w);
+      $('i-poprz').textContent = 'Poprzedni stan: ' + zl(iPoprz.stan) + ' z ' + iPoprz.data + '. ' + txt;
+    }
+  }
+  ['i-stan', 'i-wplaty'].forEach(function (id) { $(id).addEventListener('input', sprawdzInw); });
+  $('i-zapisz').addEventListener('click', function () {
+    var btn = this; btn.disabled = true; btn.textContent = 'Zapisuję…';
+    run(function (d) {
+      I = d; btn.textContent = 'Zapisz stan'; $('i-stan').value = ''; $('i-wplaty').value = ''; $('i-uwagi').value = '';
+      rysujInwestycje(); podpowiedzInw(); toast('Zapisano stan'); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, function (e) { btn.textContent = 'Zapisz stan'; blad(e); sprawdzInw(); }).addInvestmentSnapshot({
+      osoba: $('i-osoba').value, rodzaj: iRodzaj, data: $('i-data').value, stan: liczbaZ('i-stan'), wplaty: liczbaZ('i-wplaty'), uwagi: $('i-uwagi').value
+    });
+  });
+
+  /* ---------------- start ---------------- */
+  (function () {
+    var zap = {}; try { zap = JSON.parse(ls('portfelik_zw') || '{}'); } catch (e) {}
+    var karty = Array.prototype.filter.call(document.querySelectorAll('#v-statystyki > .card'), function (c) { return c.firstElementChild && c.firstElementChild.tagName === 'H2'; });
+    karty.forEach(function (c, i) {
+      c.classList.add('zwijana');
+      var zw = (i in zap) ? zap[i] : i >= 2;
+      c.classList.toggle('zw', zw);
+      c.firstElementChild.addEventListener('click', function () {
+        if (!MOBILE.matches) return;
+        zap[i] = c.classList.toggle('zw'); lsSet('portfelik_zw', JSON.stringify(zap));
+      });
+    });
+  })();
+  run(init, function (e) { $('podsumowanie').innerHTML = '<div class="loading">' + esc(e.message || 'Błąd wczytywania') + '</div>'; }).getInitData();
 </script>
 </body>
 </html>
