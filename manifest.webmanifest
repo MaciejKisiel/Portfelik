@@ -1,0 +1,45 @@
+{
+  "name": "Portfelik",
+  "short_name": "Portfelik",
+  "start_url": "./",
+  "scope": "./",
+  "display": "minimal-ui",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "ikona-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "ikona-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dodaj wydatek",
+      "short_name": "Dodaj",
+      "url": "./?akcja=dodaj",
+      "icons": [
+        {
+          "src": "ikona-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Zdjęcie paragonu",
+      "short_name": "Paragon",
+      "url": "./?akcja=paragon",
+      "icons": [
+        {
+          "src": "ikona-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
