@@ -23,7 +23,7 @@
   p{color:#8b98a9;line-height:1.5;font-size:15px}
   .btn{display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:15px;border-radius:12px;border:0;background:#3b82f6;color:#fff;text-decoration:none;font-weight:600;font-size:16px}
   .btn.drugi{background:#1c2636;color:#e6edf3}
-  .kropki{margin:18px auto 0;width:44px;height:10px;background:radial-gradient(circle,#3b82f6 4px,transparent 5px) 0 0/14.6px 10px repeat-x;animation:mig 1s infinite}
+  .kropki{margin:0 auto;width:44px;height:10px;background:radial-gradient(circle,#3b82f6 4px,transparent 5px) 0 0/14.6px 10px repeat-x;animation:mig 1s infinite}
   @keyframes mig{50%{opacity:.35}}
   .hidden{display:none}
 </style>
@@ -32,9 +32,9 @@
 <iframe id="app" title="Portfelik" allow="camera; clipboard-write; fullscreen"></iframe>
 <div id="warstwa">
   <main>
-    <img src="ikona-512.png" alt="">
-    <h1>Portfelik</h1>
-    <div id="laduje"><p>Wczytuję…</p><div class="kropki"></div></div>
+    <!-- przy zwykłym wczytywaniu tylko kropki: ikonę pokazuje już ekran startowy Androida -->
+    <div id="naglowek" class="hidden"><img src="ikona-512.png" alt=""><h1>Portfelik</h1></div>
+    <div id="laduje"><div class="kropki"></div></div>
     <div id="problem" class="hidden">
       <p>Nie udało się otworzyć Portfelika w oknie aplikacji. Najczęściej trzeba się raz zalogować do Google w przeglądarce.</p>
       <a class="btn" id="przegladarka" href="#">Otwórz w przeglądarce</a>
@@ -50,7 +50,7 @@
 </div>
 <script>
   // WKLEJ TUTAJ adres swojej aplikacji (ten z końcówką /exec), między cudzysłowami:
-  var ADRES_APLIKACJI = 'https://script.google.com/macros/s/AKfycbyATT4zGc23ZvShfpZnwI_5MsJiGDgPXgEhfe5EzFYvPmojlTDw2Duk3hcU3_Zft4K0vw/exec';
+  var ADRES_APLIKACJI = 'WKLEJ_TUTAJ_ADRES_EXEC';
 
   var $ = function (id) { return document.getElementById(id); };
   var q = location.search;
@@ -63,11 +63,11 @@
   var gotowe = false, tLimit = null;
   function zaladuj() {
     gotowe = false;
-    $('laduje').classList.remove('hidden'); $('problem').classList.add('hidden'); $('warstwa').classList.remove('ukryj');
+    $('laduje').classList.remove('hidden'); $('problem').classList.add('hidden'); $('naglowek').classList.add('hidden'); $('warstwa').classList.remove('ukryj');
     $('app').src = adres();
     clearTimeout(tLimit);
     // Portfelik po starcie wysyła sygnał „gotowy”; bez niego po 20 s pokazujemy wyjście awaryjne
-    tLimit = setTimeout(function () { if (!gotowe) { $('laduje').classList.add('hidden'); $('problem').classList.remove('hidden'); } }, 20000);
+    tLimit = setTimeout(function () { if (!gotowe) { $('laduje').classList.add('hidden'); $('naglowek').classList.remove('hidden'); $('problem').classList.remove('hidden'); } }, 20000);
   }
   window.addEventListener('message', function (e) {
     if (e.data === 'portfelik-ok' || (e.data && e.data.portfelik === 'ok')) {
@@ -82,10 +82,11 @@
   $('tryb-www').addEventListener('click', function () { ls('portfelik_tryb', 'www'); wPrzegladarce(); });
 
   if (ADRES_APLIKACJI.indexOf('script.google.com') < 0) {
+    $('naglowek').classList.remove('hidden');
     $('laduje').innerHTML = '<p>Brakuje adresu aplikacji. Wklej adres z końcówką /exec w pliku index.html.</p>';
   } else if (/[?&]ustawienia/.test(q)) {
     // index.html?ustawienia — wybór sposobu otwierania
-    $('laduje').classList.add('hidden'); $('ustaw').classList.remove('hidden');
+    $('laduje').classList.add('hidden'); $('naglowek').classList.remove('hidden'); $('ustaw').classList.remove('hidden');
     $('ustaw-txt').textContent = 'Teraz: ' + (ls('portfelik_tryb') === 'www' ? 'otwieranie w przeglądarce.' : 'otwieranie jako aplikacja.');
   } else if (ls('portfelik_tryb') === 'www') {
     wPrzegladarce();
